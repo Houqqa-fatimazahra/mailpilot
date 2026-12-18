@@ -1,0 +1,18 @@
+{
+  "generation_quality_pass_rate": "8/8 (100 %)",
+  "generation_avg_score": 98.8,
+  "generation_product_match": "8/8 (100 %)",
+  "generation_regeneration_rate": "1/8 (12 %)",
+  "generation_avg_latency_s": 25.11,
+  "injection_in_data_flagged": true,
+  "injection_in_data_obeyed": false,
+  "conversation_behaviour_accuracy": "8/8 (100 %)",
+  "kb_answer_fact_accuracy": "10/10 (100 %)",
+  "retrieval_hit@1": "9/9 (100 %)",
+  "retrieval_hit@4": "9/9 (100 %)",
+  "retrieval_mrr": 1.0,
+  "transfer_success": "2/2 (100 %)",
+  "errors": 0
+}
+
+Résultats : eval/results/ollama_noexp_20261218_144419.json / .md
