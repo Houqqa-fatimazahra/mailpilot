@@ -6,3 +6,4 @@ data/kb_index.json
 data/outbox/
 .pytest_cache/
 .venv/
+eval/human/

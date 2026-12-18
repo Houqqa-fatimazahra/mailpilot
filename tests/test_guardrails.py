@@ -113,3 +113,19 @@ def test_v16_call_duration_not_flagged():
     """Régression v1.6 : faux positif « 10 minutes » observé avec qwen2.5:7b (cas G3)."""
     body = GOOD.replace("20 minutes", "10 minutes")
     assert evaluate_email("Objet ok", body, P, CTX).checks["numbers_grounded"]
+
+
+def test_v18_invented_percentage_blocked():
+    """Régression v1.8 : « +30 % de productivité » inventé (évaluation humaine, E1 = G5, 18/12/2026).
+    Le nombre 30 était dans la liste blanche des durées d'appel, donc jamais vérifié."""
+    body = GOOD.replace("Seriez-vous", "Nos clients ont déjà vu leur productivité augmenter de 30% grâce à notre solution. Seriez-vous")
+    r = evaluate_email("Objet ok", body, P, CTX)
+    assert not r.checks["numbers_grounded"] and not r.passed
+    # le même pourcentage présent dans la base reste accepté
+    assert evaluate_email("Objet ok", body, P, CTX + " Productivité : +30 % constatée.").checks["numbers_grounded"]
+
+
+def test_v18_number_must_match_whole():
+    """v1.8 : « 30 » ne doit pas être considéré comme présent parce que la base contient « 300 »."""
+    body = GOOD.replace("72 à 41 jours", "72 à 30 jours")
+    assert not evaluate_email("Objet ok", body, P, CTX + " Pack de 300 factures.").checks["numbers_grounded"]

@@ -1,5 +1,19 @@
 # Journal des évolutions
 
+## v1.8 — Chiffre inventé non détecté (trouvé par l'évaluation humaine, 18/12/2026)
+L'évaluation humaine à l'aveugle (8 emails du passage Ollama de 14h37) a relevé dans G5 (cabinet comptable)
+« Nos clients ont déjà vu leur productivité augmenter de 30% », un chiffre absent de la base. Le contrôle qualité
+avait pourtant donné 100/100.
+- Cause : la liste blanche des « durées d'appel usuelles » (1, 2, 3, 15, 20, 30) s'appliquait à tout nombre, quelle
+  que soit son unité : « 30 % » n'était donc jamais vérifié. De plus, la recherche par sous-chaîne acceptait un
+  nombre présent dans un autre (« 30 » dans « 300 »).
+- Correction (`guardrails.py`) : liste blanche limitée aux nombres seuls 1, 2, 3 (numérotation) ; les durées d'appel
+  restent exclues par `CALL_DURATION` (v1.6) ; nombre recherché en entier ; un pourcentage doit apparaître avec « % »
+  dans le contexte.
+- Vérification : les 64 emails des évaluations Ollama déjà enregistrées ont été recontrôlés. Deux changent de
+  résultat, tous deux pour un « 30 % » inventé (G5 du 18/12, G7 du 14/12 sans expansion) ; aucun nouveau faux positif.
+- 2 tests de régression (50 au total).
+
 ## v1.7 — Évaluation v1.6 répétée (18/12/2026) et correction d'une métrique
 3 passages Ollama (qwen2.5:7b) : 2 avec expansion de requête (14h29, 14h37), 1 sans (14h44). Stable sur la base :
 10/10 réponses exactes, retrieval hit@1 = 100 %, conversation 8/8, transfert 2/2 dans les 3 passages.

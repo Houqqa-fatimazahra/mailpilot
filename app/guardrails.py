@@ -142,12 +142,21 @@ def evaluate_email(subject: str, body: str, prospect: dict, context_text: str, l
     # Ancrage : chaque chiffre de l'email doit exister dans le contexte RAG ou les données prospect.
     ungrounded = []
     body_for_numbers = CALL_DURATION.sub(" ", body)  # v1.6 : « un appel de 10 minutes » n'est pas un fait à vérifier
+    ctx_dot = nctx.replace(",", ".")
     for m in NUMBER.finditer(body_for_numbers):
-        num = re.match(r"\d+(?:[.,]\d+)?", m.group(0)).group(0)
-        if num in {"1", "2", "3", "15", "20", "30"}:  # durées d'appel usuelles, numérotation
+        token = m.group(0)
+        num = re.match(r"\d+(?:[.,]\d+)?", token).group(0)
+        unit = token[len(num):].strip().lower()
+        # v1.8 : la liste blanche ne vaut plus que pour un nombre seul (numérotation).
+        # Avant, « +30 % de productivité » (inventé, évaluation humaine E1/G5) passait car 30 y figurait.
+        if not unit and num in {"1", "2", "3"}:
             continue
-        if num.replace(",", ".") not in nctx.replace(",", ".") and num not in nctx:
-            ungrounded.append(m.group(0).strip())
+        n = re.escape(num.replace(",", "."))
+        # v1.8 : nombre entier (pas « 30 » trouvé dans « 300 » ou « 3,30 ») et, pour un pourcentage,
+        # le même nombre suivi de % dans le contexte
+        pattern = n + r"\s?%" if unit == "%" else n
+        if not re.search(r"(?<![\d.])" + pattern + r"(?![\d])", ctx_dot):
+            ungrounded.append(token.strip())
     checks["numbers_grounded"] = not ungrounded
     if ungrounded:
         issues.append(f"Chiffres non présents dans la base de connaissances : {', '.join(ungrounded[:5])}.")

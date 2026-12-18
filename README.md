@@ -34,7 +34,7 @@ Le mode mock produit des réponses déterministes : il sert aux tests et à la d
 
 ## Tests et évaluation
 ```bash
-pytest -q                                          # 48 tests automatisés (mode mock, < 2 s)
+pytest -q                                          # 50 tests automatisés (mode mock)
 python scripts/evaluate.py --provider ollama       # évaluation réelle sur eval/test_cases.json
 python scripts/evaluate.py --provider ollama --no-expansion   # ablation RAG
 ```
