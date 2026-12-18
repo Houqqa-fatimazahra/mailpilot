@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+data/*.db
+data/kb_index.json
+data/outbox/
+.pytest_cache/
+.venv/
