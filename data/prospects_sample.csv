@@ -1,0 +1,5 @@
+first_name,last_name,role,company,sector,city,email,pain_points,notes,language
+Salma,Idrissi,Directrice administrative et financière,Atlas Transports,Transport et logistique,Casablanca,salma.idrissi@example.com,retards de paiement clients,Rencontrée au salon Logismed,fr
+Youssef,Benali,Directeur commercial,Medi Distribution,Distribution et commerce,Fès,y.benali@example.com,suivi des devis,,fr
+Karim,Alaoui,DSI,Polyclinique du Nord,Santé privée,Tanger,k.alaoui@example.com,reporting de direction,,fr
+Sarah,Mitchell,Head of Operations,BlueWave Consulting,Services B2B et cabinets de conseil,Rabat,s.mitchell@example.com,invoicing of consulting missions,Prefers English,en
