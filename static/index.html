@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MailPilot — Prospection NovaFlow</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --muted:#667085; --line:#e4e7ec; --accent:#1f6feb;
+          --ok:#12805c; --warn:#b54708; --bad:#b42318; --radius:10px; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:12px; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); }
+  header h1 { font-size:17px; margin:0; } header .sub { color:var(--muted); }
+  #status { margin-left:auto; font-size:12px; padding:3px 10px; border-radius:99px; background:#eef2f6; }
+  main { display:grid; grid-template-columns:300px 1fr 420px; gap:14px; padding:14px; height:calc(100vh - 54px); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px; overflow:auto; }
+  h2 { font-size:14px; margin:0 0 10px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
+  input, textarea, select { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:7px; font:inherit; }
+  textarea { resize:vertical; }
+  button { font:inherit; padding:7px 12px; border-radius:7px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.ok { background:var(--ok); color:#fff; border-color:var(--ok); }
+  button.bad { color:var(--bad); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  #chat { display:flex; flex-direction:column; padding:0; }
+  #msgs { flex:1; overflow:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:80%; padding:9px 12px; border-radius:12px; white-space:pre-wrap; }
+  .msg.user { align-self:flex-end; background:var(--accent); color:#fff; }
+  .msg.bot { align-self:flex-start; background:#eef2f6; }
+  .msg.err { background:#fef3f2; color:var(--bad); }
+  .msg small { display:block; color:var(--muted); margin-top:4px; font-size:11px; }
+  #composer { display:flex; gap:8px; padding:12px; border-top:1px solid var(--line); }
+  .score { font-weight:600; padding:2px 8px; border-radius:99px; }
+  .score.good { background:#ecfdf3; color:var(--ok); } .score.mid { background:#fffaeb; color:var(--warn); } .score.low { background:#fef3f2; color:var(--bad); }
+  ul.issues { padding-left:18px; color:var(--warn); margin:6px 0; }
+  .pill { font-size:11px; padding:2px 8px; border-radius:99px; background:#eef2f6; }
+  .muted { color:var(--muted); font-size:12px; }
+  .tabs { display:flex; gap:6px; margin-bottom:10px; } .tabs button.active { background:#eef2f6; font-weight:600; }
+  dialog { border:1px solid var(--line); border-radius:var(--radius); width:420px; }
+  .typing { color:var(--muted); font-style:italic; }
+  @media (max-width: 1100px) { main { grid-template-columns:1fr; height:auto; } #chat { height:70vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>✉️ MailPilot</h1><span class="sub">Agent IA de prospection — NovaFlow Technologies</span>
+  <button onclick="document.getElementById('fb').showModal()">Signaler un problème</button>
+  <span id="status">…</span>
+</header>
+<main>
+  <!-- Fiche prospect -->
+  <section class="card">
+    <h2>Fiche prospect</h2>
+    <form id="pform">
+      <div class="row"><div><label>Prénom *</label><input name="first_name" required></div><div><label>Nom</label><input name="last_name"></div></div>
+      <label>Poste *</label><input name="role" required placeholder="ex. Directrice financière">
+      <label>Entreprise *</label><input name="company" required>
+      <label>Secteur</label>
+      <select name="sector">
+        <option value="">—</option><option>Distribution et commerce</option><option>Transport et logistique</option>
+        <option>Industrie</option><option>Santé privée</option><option>Immobilier</option>
+        <option>Services B2B et cabinets de conseil</option><option>Cabinets comptables</option>
+      </select>
+      <div class="row"><div><label>Ville</label><input name="city"></div><div><label>Langue</label><select name="language"><option value="fr">Français</option><option value="en">English</option></select></div></div>
+      <label>Email du prospect</label><input name="email" type="email">
+      <label>Enjeux connus</label><input name="pain_points" placeholder="ex. retards de paiement">
+      <label>Notes du commercial</label><textarea name="notes" rows="2"></textarea>
+      <p><button class="primary" type="submit" style="width:100%">Générer l'email</button></p>
+    </form>
+    <h2 style="margin-top:16px">Lot CSV</h2>
+    <input type="file" id="csv" accept=".csv">
+    <p class="muted">Max 20 prospects. Modèle : data/prospects_sample.csv</p>
+    <button onclick="uploadCsv()" style="width:100%">Générer le lot</button>
+  </section>
+
+  <!-- Chat -->
+  <section class="card" id="chat">
+    <div id="msgs"></div>
+    <form id="composer">
+      <input id="input" autocomplete="off" placeholder="Ex. « Rédige un email pour Salma Idrissi, DAF chez Atlas Transports, secteur transport »" maxlength="2000">
+      <button class="primary">Envoyer</button>
+    </form>
+  </section>
+
+  <!-- Revue -->
+  <section class="card">
+    <div class="tabs"><button id="tabDraft" class="active" onclick="showTab('draft')">Brouillon</button><button id="tabList" onclick="showTab('list')">Tous les brouillons</button><button id="tabStats" onclick="showTab('stats')">Indicateurs</button></div>
+    <div id="pane-draft">
+      <p class="muted" id="noDraft">Aucun brouillon. Générez un email depuis la fiche ou le chat.</p>
+      <div id="draftBox" hidden>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span id="dScore" class="score"></span><span id="dStatus" class="pill"></span><span id="dVersion" class="pill"></span><span id="dProduct" class="pill"></span>
+        </div>
+        <ul class="issues" id="dIssues"></ul>
+        <label>Objet</label><input id="dSubject">
+        <label>Corps</label><textarea id="dBody" rows="14"></textarea>
+        <p class="muted" id="dSources"></p>
+        <div class="row">
+          <button onclick="saveEdit()">Enregistrer</button>
+          <button class="ok" onclick="act('approve')">Valider</button>
+          <button class="bad" onclick="act('reject')">Rejeter</button>
+        </div>
+        <p><button class="primary" id="sendBtn" style="width:100%" onclick="act('send')">Envoyer l'email validé</button></p>
+        <details><summary class="muted">Historique des versions</summary><ul id="dHistory" class="muted"></ul></details>
+      </div>
+    </div>
+    <div id="pane-list" hidden></div>
+    <div id="pane-stats" hidden></div>
+  </section>
+</main>
+
+<dialog id="fb">
+  <form method="dialog" onsubmit="sendFeedback(event)">
+    <h2>Signaler un problème</h2>
+    <label>Type</label>
+    <select id="fbKind"><option value="bug">Bug</option><option value="bad_answer">Réponse incorrecte</option><option value="suggestion">Suggestion</option><option value="other">Autre</option></select>
+    <label>Description</label><textarea id="fbMsg" rows="4" required minlength="3"></textarea>
+    <p class="row"><button type="button" onclick="fb.close()">Annuler</button><button class="primary">Envoyer</button></p>
+  </form>
+</dialog>
+
+<script>
+let sessionId = sessionStorage.getItem("sid") || null;
+let token = sessionStorage.getItem("token") || "";
+let current = null;
+const $ = (id) => document.getElementById(id);
+
+async function api(path, opts = {}) {
+  opts.headers = Object.assign({}, opts.headers || {}, token ? {"X-Access-Token": token} : {});
+  if (opts.body && !(opts.body instanceof FormData)) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(opts.body); }
+  let r;
+  try { r = await fetch(path, opts); }
+  catch { throw new Error("Connexion au serveur perdue. Vérifiez que le terminal uvicorn tourne toujours (et regardez s'il affiche une erreur), puis rechargez la page."); }
+  if (r.status === 401) { token = prompt("Jeton d'accès MailPilot :") || ""; sessionStorage.setItem("token", token); return api(path, opts); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail ? (typeof data.detail === "string" ? data.detail : "Données invalides.") : `Erreur ${r.status}`);
+  return data;
+}
+
+function addMsg(text, who = "bot", meta = "") {
+  const d = document.createElement("div");
+  d.className = "msg " + who; d.textContent = text;
+  if (meta) { const s = document.createElement("small"); s.textContent = meta; d.appendChild(s); }
+  $("msgs").appendChild(d); $("msgs").scrollTop = 1e9; return d;
+}
+
+function handle(res) {
+  if (res.session_id) { sessionId = res.session_id; sessionStorage.setItem("sid", sessionId); }
+  const meta = [res.intent && `intention : ${res.intent}`, res.sources && res.sources.length && `sources : ${res.sources.join(", ")}`].filter(Boolean).join(" · ");
+  addMsg(res.message, res.type === "error" || res.type === "blocked" ? "bot err" : "bot", meta);
+  if (res.draft) showDraft(res.draft);
+}
+
+async function busy(fn) {
+  const t = addMsg("MailPilot réfléchit…", "bot typing");
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  try { await fn(); } catch (e) { addMsg("⚠️ " + e.message, "bot err"); }
+  finally { t.remove(); document.querySelectorAll("button").forEach(b => b.disabled = false); refreshSendBtn(); }
+}
+
+$("composer").onsubmit = (e) => {
+  e.preventDefault(); const m = $("input").value.trim(); if (!m) return;
+  addMsg(m, "user"); $("input").value = "";
+  busy(async () => handle(await api("/api/chat", {method: "POST", body: {session_id: sessionId, message: m}})));
+};
+
+$("pform").onsubmit = (e) => {
+  e.preventDefault(); const p = Object.fromEntries(new FormData(e.target));
+  addMsg(`Fiche prospect : ${p.first_name} — ${p.role} chez ${p.company}`, "user");
+  busy(async () => handle(await api("/api/generate", {method: "POST", body: {session_id: sessionId, prospect: p}})));
+};
+
+async function uploadCsv() {
+  const f = $("csv").files[0]; if (!f) return alert("Choisissez un fichier CSV.");
+  const fd = new FormData(); fd.append("file", f);
+  busy(async () => {
+    const r = await api("/api/generate/batch", {method: "POST", body: fd});
+    addMsg(r.results.map(x => `• ${x.prospect} : ${x.message}`).join("\n"));
+    showTab("list");
+  });
+}
+
+function showDraft(d) {
+  current = d; $("noDraft").hidden = true; $("draftBox").hidden = false; showTab("draft");
+  const q = d.quality || {}; const s = q.score ?? 0;
+  $("dScore").textContent = `Qualité ${s}/100`; $("dScore").className = "score " + (s >= 80 ? "good" : s >= 60 ? "mid" : "low");
+  const labels = {pending_review: "À relire", approved: "Validé", rejected: "Rejeté", sent: "Envoyé"};
+  $("dStatus").textContent = labels[d.status] || d.status; $("dVersion").textContent = "v" + d.version;
+  $("dProduct").textContent = d.product || ""; $("dProduct").hidden = !d.product;
+  $("dIssues").innerHTML = ""; (q.issues || []).forEach(i => { const li = document.createElement("li"); li.textContent = i; $("dIssues").appendChild(li); });
+  $("dSubject").value = d.subject; $("dBody").value = d.body;
+  $("dSources").textContent = d.sources && d.sources.length ? "Sources RAG : " + d.sources.join(", ") : "";
+  const ro = d.status === "sent"; $("dSubject").readOnly = ro; $("dBody").readOnly = ro;
+  refreshSendBtn();
+  api(`/api/drafts/${d.id}`).then(full => {
+    $("dHistory").innerHTML = full.history.map(h => `<li>v${h.version} — ${h.action} (${h.actor}) · ${h.created_at.replace("T", " ").slice(0, 16)}</li>`).join("");
+  }).catch(() => {});
+}
+function refreshSendBtn() { if (current) $("sendBtn").disabled = current.status !== "approved"; }
+
+async function saveEdit() {
+  busy(async () => { showDraft(await api(`/api/drafts/${current.id}`, {method: "PATCH", body: {subject: $("dSubject").value, body: $("dBody").value}})); addMsg("Modifications enregistrées (revalidation nécessaire)."); });
+}
+async function act(a) {
+  if (a === "send" && !confirm(`Envoyer cet email à ${current.prospect.email || "(adresse manquante)"} ?`)) return;
+  busy(async () => {
+    const d = await api(`/api/drafts/${current.id}/${a}`, {method: "POST"}); showDraft(d);
+    addMsg({approve: "Brouillon validé.", reject: "Brouillon rejeté.", send: `Email envoyé (${d.delivery?.mode === "outbox" ? "mode démo : fichier .eml dans data/outbox" : "SMTP"}).`}[a]);
+  });
+}
+
+async function showTab(t) {
+  ["draft", "list", "stats"].forEach(x => { $("pane-" + x).hidden = x !== t; $("tab" + x[0].toUpperCase() + x.slice(1)).classList.toggle("active", x === t); });
+  if (t === "list") {
+    const ds = await api("/api/drafts").catch(() => []);
+    $("pane-list").innerHTML = ds.length ? "" : '<p class="muted">Aucun brouillon.</p>';
+    ds.forEach(d => { const b = document.createElement("button"); b.style.cssText = "display:block;width:100%;text-align:left;margin-bottom:6px";
+      b.textContent = `${d.prospect.first_name || "?"} · ${d.prospect.company || "?"} — ${d.status} — ${d.quality.score ?? "?"}/100`;
+      b.onclick = () => showDraft(d); $("pane-list").appendChild(b); });
+  }
+  if (t === "stats") {
+    const m = await api("/api/admin/metrics").catch(() => null);
+    $("pane-stats").innerHTML = m ? `<p>Requêtes : <b>${m.requests}</b></p><p>Latence moyenne : <b>${m.avg_latency_ms} ms</b></p>
+      <p>Score qualité moyen : <b>${m.avg_quality}</b></p><p>Régénérations : <b>${m.regenerations}</b> · Erreurs : <b>${m.errors}</b></p>
+      <p>Brouillons : ${Object.entries(m.drafts_by_status).map(([k, v]) => `${k} ${v}`).join(" · ") || "—"}</p>` : "Indisponible";
+  }
+}
+
+async function sendFeedback(e) {
+  e.preventDefault();
+  try { await api("/api/feedback", {method: "POST", body: {session_id: sessionId, draft_id: current?.id, kind: $("fbKind").value, message: $("fbMsg").value}});
+    $("fb").close(); $("fbMsg").value = ""; addMsg("Merci, votre signalement a été enregistré."); }
+  catch (err) { alert(err.message); }
+}
+
+(async () => {
+  try { const h = await api("/api/health"); const ok = h.llm.ok;
+    $("status").textContent = ok ? `● ${h.llm.provider} connecté · ${h.kb_chunks ?? 0} extraits indexés` : "● LLM indisponible";
+    $("status").style.color = ok ? "var(--ok)" : "var(--bad)";
+  } catch { $("status").textContent = "● API injoignable"; }
+  addMsg("Bonjour ! Je rédige des emails de prospection personnalisés à partir de la base de connaissances NovaFlow. Remplissez la fiche à gauche, ou écrivez-moi. Tapez « aide » pour des exemples. Aucun email ne part sans votre validation.");
+})();
+</script>
+</body>
+</html>
