@@ -6,7 +6,7 @@
 <title>MailPilot — Prospection NovaFlow</title>
 <meta name="description" content="MailPilot rédige des emails de prospection à partir de la base NovaFlow, les contrôle et attend votre validation avant tout envoi.">
 <link rel="preload" href="/static/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/theme.css?v=3">
+<link rel="stylesheet" href="/static/theme.css?v=5">
 <script>
   // thème appliqué avant le premier rendu (pas de flash) : nuit par défaut, aube si choisie
   (function () { let t = null; try { t = localStorage.getItem("mp-theme"); } catch (e) {} document.documentElement.dataset.theme = t === "light" ? "light" : "dark"; })();
@@ -166,11 +166,11 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
-<link rel="stylesheet" href="/static/studio.css?v=4">
+<link rel="stylesheet" href="/static/studio.css?v=5">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset=".55" stop-color="#8B5CF6"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
+  <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset=".55" stop-color="#0EA5E9"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
   <linearGradient id="gPine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C6CFF"/><stop offset="1" stop-color="#8C6CFF" stop-opacity="0"/></linearGradient>
 </defs></svg>
 
@@ -250,11 +250,11 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
             <div class="hero-art" aria-hidden="true">
             <svg viewBox="0 0 560 440" class="plane-svg">
               <defs>
-                <linearGradient id="pl1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5F3FF"/><stop offset=".55" stop-color="#C4B5FD"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
-                <linearGradient id="pl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#5B21B6"/></linearGradient>
-                <linearGradient id="pl3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6D28D9"/><stop offset="1" stop-color="#312E81"/></linearGradient>
-                <linearGradient id="pl4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#67E8F9"/><stop offset=".5" stop-color="#818CF8"/><stop offset="1" stop-color="#C084FC"/></linearGradient>
-                <linearGradient id="pl5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED" stop-opacity="0"/><stop offset=".5" stop-color="#8B5CF6" stop-opacity=".55"/><stop offset="1" stop-color="#22D3EE" stop-opacity=".0"/></linearGradient>
+                <linearGradient id="pl1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0F9FF"/><stop offset=".55" stop-color="#BAE6FD"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient>
+                <linearGradient id="pl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60A5FA"/><stop offset="1" stop-color="#1E40AF"/></linearGradient>
+                <linearGradient id="pl3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D4ED8"/><stop offset="1" stop-color="#172554"/></linearGradient>
+                <linearGradient id="pl4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#67E8F9"/><stop offset=".5" stop-color="#60A5FA"/><stop offset="1" stop-color="#5EEAD4"/></linearGradient>
+                <linearGradient id="pl5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563EB" stop-opacity="0"/><stop offset=".5" stop-color="#0EA5E9" stop-opacity=".55"/><stop offset="1" stop-color="#22D3EE" stop-opacity=".0"/></linearGradient>
                 <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
                 <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
               </defs>
@@ -267,7 +267,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
                 <polygon points="470,70 150,200 300,222" fill="url(#pl1)"/>
                 <polygon points="470,70 300,222 330,262" fill="url(#pl2)"/>
                 <polygon points="300,222 262,312 330,262" fill="url(#pl3)"/>
-                <polygon points="470,70 330,262 350,248" fill="#4C1D95" opacity=".6"/>
+                <polygon points="470,70 330,262 350,248" fill="#1E3A8A" opacity=".6"/>
                 <polyline points="150,200 470,70 300,222" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
               </g>
               <g transform="rotate(-18 300 235)"><path d="M85 235 A 215 74 0 0 0 515 235" fill="none" stroke="url(#pl4)" stroke-width="4"/><path d="M85 235 A 215 74 0 0 0 515 235" fill="none" stroke="url(#pl4)" stroke-width="12" filter="url(#soft)" opacity=".6"/></g>
@@ -288,7 +288,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
               <div class="recent-list" id="recentList"></div>
             </section>
             <section class="hcard stats">
-              <svg class="stats-spark" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="spk" x1="0" x2="1"><stop offset="0" stop-color="#6366F1" stop-opacity="0"/><stop offset=".6" stop-color="#8B5CF6"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><path id="spkPath" d="" fill="none" stroke="url(#spk)" stroke-width="2.5" stroke-linecap="round"/><circle id="spkDot" r="4.5" fill="#22D3EE" cx="-10" cy="-10"/></svg>
+              <svg class="stats-spark" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="spk" x1="0" x2="1"><stop offset="0" stop-color="#3B82F6" stop-opacity="0"/><stop offset=".6" stop-color="#0EA5E9"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><path id="spkPath" d="" fill="none" stroke="url(#spk)" stroke-width="2.5" stroke-linecap="round"/><circle id="spkDot" r="4.5" fill="#22D3EE" cx="-10" cy="-10"/></svg>
               <div class="hc-head"><svg class="i"><use href="#i-chart"/></svg><h2>En un coup d'œil</h2></div>
               <div class="stat-row" id="statRow"></div>
             </section>
@@ -1164,7 +1164,7 @@ async function loadHome() {
   const avgQ = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
   const secs = m && m.requests ? (m.avg_latency_ms / 1000) : null;
   $("statRow").innerHTML = [
-    {i: "mail", c: "#818CF8", v: drafts.length, l: "Emails rédigés"},
+    {i: "mail", c: "#60A5FA", v: drafts.length, l: "Emails rédigés"},
     {i: "target", c: "#F472B6", v: avgQ === null ? "—" : `${avgQ}<small>/100</small>`, l: "Qualité moyenne"},
     {i: "bolt", c: "#FBBF24", v: secs === null ? "—" : `${secs < 10 ? secs.toFixed(1).replace(".", ",") : Math.round(secs)}<small>s</small>`, l: "Temps de rédaction"},
   ].map(x => `<div class="stat"><span class="si" style="color:${x.c}">${icon(x.i)}</span><b>${x.v}</b><span>${x.l}</span></div>`).join("");

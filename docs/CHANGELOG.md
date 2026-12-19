@@ -1,5 +1,11 @@
 # Journal des évolutions
 
+## Interface v4.2 — Couleurs « Bleu nuit » et accueil neutre (19/12/2026)
+- Couleurs : ciel bleu nuit, dégradé bleu → cyan électrique → turquoise (lumière des instruments d'un cockpit de nuit),
+  à la place du violet, très répandu dans les produits d'IA. Changement limité aux jetons de couleur.
+- Accueil neutre pour le binôme : « Bonsoir 👋 » par défaut ; chaque membre peut ajouter son prénom (avatar),
+  enregistré dans son propre navigateur.
+
 ## Interface v4.1 — Accueil du Studio d'après la maquette de Fatima (19/12/2026)
 - Barre latérale avec libellés (Studio, Tableau de bord, Brouillons), carte « Base NovaFlow » et état du modèle.
 - En-tête : recherche (Ctrl K), thème, cloche (emails à relire), avatar avec le prénom (enregistré dans le navigateur).
