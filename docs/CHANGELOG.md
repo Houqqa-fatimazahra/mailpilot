@@ -1,5 +1,17 @@
 # Journal des évolutions
 
+## Interface — Identité visuelle « Nightfall » (19/12/2026)
+Nouvelle identité, appliquée à toute l'application par les jetons du design system (aucun changement d'API).
+- Nuit par défaut (ciel profond, lumière d'horizon, grain léger) ; thème clair « Aube » disponible.
+- Le halo spectral (braise, rose, iris, glace) marque ce que l'IA touche : au repos, à l'écoute pendant la frappe,
+  en réflexion pendant la rédaction (autour de la lettre en préparation).
+- Verre fumé flottant pour le rail et les panneaux ; bouton principal en pilule claire ; la lettre reste le seul objet
+  clair (papier).
+- Typographie : Instrument Serif (grands titres), Geist (interface), Newsreader (lettre), Doto en matrice de points
+  pour les chiffres produits par la machine (compteurs, scores, indicateurs).
+- Polices auto-hébergées dans `static/fonts/` (licence SIL OFL, fichiers de licence inclus) : plus de dépendance à
+  Google Fonts, la démo fonctionne hors ligne.
+
 ## Interface — Écran d'ouverture « Runway » (19/12/2026)
 Première étape de la vision produit : la fiche prospect à 10 champs est remplacée par une seule phrase.
 - L'utilisateur écrit librement (« Karim Bennani, DAF chez Atlas Transports à Casablanca, retards de paiement ») ou

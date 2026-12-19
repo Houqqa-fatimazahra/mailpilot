@@ -462,8 +462,12 @@
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
     });
-    input.addEventListener("focus", () => field.classList.add("focus"));
-    input.addEventListener("blur", () => field.classList.remove("focus"));
+    /* Le halo dit ce que fait l'IA : au repos, à l'écoute (champ actif), en réflexion (rédaction). */
+    function setHalo() {
+      field.dataset.halo = disabled ? "think" : (document.activeElement === input || typingTimer) ? "listen" : "idle";
+    }
+    input.addEventListener("focus", () => { field.classList.add("focus"); setHalo(); });
+    input.addEventListener("blur", () => { field.classList.remove("focus"); setHalo(); });
 
     /* ---- exemples : la phrase s'écrit sous les yeux, les puces apparaissent ---- */
     examples.innerHTML = EXAMPLES.map((t, k) => {
@@ -524,15 +528,16 @@
         for (const k of FIELDS) if (p[k] && p[k] !== last.fields[k]) overrides[k] = p[k];
         update();
       },
-      setDisabled(on) { disabled = on; input.readOnly = on; root.classList.toggle("busy", on); renderHeard(); },
+      setDisabled(on) { disabled = on; input.readOnly = on; root.classList.toggle("busy", on); setHalo(); renderHeard(); },
       setKnowledge(chunks, ok) {
         knows.textContent = !ok ? "Le modèle est indisponible pour l'instant : vous pouvez préparer la demande, la rédaction reprendra quand il sera prêt."
-          : chunks ? `Je m'appuie sur votre base NovaFlow : ${chunks} extraits sur les offres, les prix et les références clients.`
+          : chunks ? null
           : "Je m'appuie sur votre base NovaFlow : offres, prix et références clients.";
+        if (ok && chunks) knows.innerHTML = `Je m'appuie sur votre base NovaFlow : <b>${Number(chunks)}</b> extraits sur les offres, les prix et les références clients.`;
         knows.classList.toggle("bad", !ok);
       },
       setWaiting(n) {
-        waiting.innerHTML = n ? `<a href="#inbox">${n} email${n > 1 ? "s" : ""} attend${n > 1 ? "ent" : ""} votre relecture${icon("arrow")}</a>` : "";
+        waiting.innerHTML = n ? `<a href="#inbox"><b>${Number(n)}</b> email${n > 1 ? "s" : ""} attend${n > 1 ? "ent" : ""} votre relecture${icon("arrow")}</a>` : "";
         waiting.hidden = !n;
       },
       get text() { return input.value; },
