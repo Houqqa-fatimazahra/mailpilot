@@ -1,5 +1,19 @@
 # Journal des évolutions
 
+## v5.2 — Mouvement et retours (19/12/2026)
+Même mise en page et mêmes couleurs ; seulement l'expérience (`static/motion.css` + quelques fonctions JS).
+- Réflexion de l'IA pendant la rédaction : 5 étapes qui suivent le vrai traitement (lecture de la demande, besoins,
+  recherche dans la base, choix de l'offre et rédaction avec chronomètre, contrôle qualité). Les détails affichés
+  viennent de la demande puis de la vraie réponse (documents consultés, offre retenue, score). L'email n'apparaît
+  qu'à la fin. Pas d'étape inventée (MailPilot ne lit pas de site web).
+- Indicateur de confiance sur l'email, calculé à partir du contrôle qualité (score et critères respectés).
+- Transitions entre écrans (fondu + glissement, 220 ms), pastille active qui glisse dans la barre latérale,
+  soulèvement des cartes, halo des champs, menus et fenêtres qui apparaissent en douceur.
+- Révélation progressive : étapes, analyse, email, puis boutons.
+- Squelettes de chargement sur l'accueil et les réglages ; états vides avec icône et action.
+- Confirmations : coche animée dans les notifications (email rédigé, validé, connaissances mises à jour).
+- Réglages : ligne « Envoi » (démonstration ou SMTP). Animations coupées si le système le demande.
+
 ## v5.1 — Envoi plus clair (19/12/2026)
 - Si le prospect n'a pas d'adresse, la fenêtre d'envoi demande l'adresse au lieu d'échouer
   (nouvelle route `PUT /api/drafts/{id}/recipient` ; le contenu ne change pas, donc la validation est conservée).

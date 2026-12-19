@@ -1,0 +1,101 @@
+/* =============================================================================
+   MailPilot — mouvement et retours visuels (v5.2)
+   Ne change ni la mise en page ni les couleurs : seulement les transitions,
+   les chargements, la réflexion de l'IA et les confirmations.
+   Règles : 150–250 ms, courbe douce, propriétés composées (opacity, transform)
+   pour rester à 60 i/s. Tout est coupé si le système demande moins d'animations.
+   ============================================================================= */
+:root{--m-fast:160ms;--m:220ms;--m-ease:cubic-bezier(.22,1,.36,1)}
+
+/* ---- 1. transitions entre écrans : fondu + léger glissement ---- */
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view{animation:viewIn var(--m) var(--m-ease)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.fade-in{animation:fadeUp var(--m) var(--m-ease) both}
+
+/* ---- 2. réflexion de l'IA (remplace le simple chargement) ---- */
+.think{list-style:none;margin:0 auto 22px;padding:16px 18px;max-width:720px;display:grid;gap:4px;border-radius:20px;
+  background:var(--card);box-shadow:var(--shadow-1),inset 0 0 0 1px var(--line)}
+.think li{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;padding:7px 0;opacity:.42;transition:opacity var(--m) var(--m-ease)}
+.think li.now,.think li.ok,.think li.fail{opacity:1}
+.think .ti{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--line-2);margin-top:1px;
+  transition:background var(--m),box-shadow var(--m)}
+.think .ti svg{width:13px;height:13px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20}
+.think li.now .ti{box-shadow:none;background:conic-gradient(from var(--spin),var(--accent),transparent 72%);animation:spinRing .9s linear infinite;
+  -webkit-mask:radial-gradient(circle,transparent 7px,#000 7.5px);mask:radial-gradient(circle,transparent 7px,#000 7.5px)}
+.think li.ok .ti{background:var(--accent);box-shadow:0 0 0 4px rgb(var(--acc) / .12)}
+.think li.ok .ti svg{animation:draw var(--m) 60ms var(--m-ease) forwards}
+.think li.fail .ti{background:var(--bad);box-shadow:0 0 0 4px var(--bad-soft)}
+.think b{display:block;font-size:14px;font-weight:600;color:var(--ink);line-height:1.4}
+.think li.now b{background:linear-gradient(90deg,var(--ink) 0%,var(--ink) 40%,var(--accent-3) 50%,var(--ink) 60%,var(--ink) 100%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmerText 1.6s linear infinite}
+.think small{display:block;font-size:12.5px;color:var(--muted);line-height:1.45;min-height:0}
+.think small:not(:empty){animation:fadeUp var(--m) var(--m-ease) both}
+.think .el{font-variant-numeric:tabular-nums;color:var(--faint);margin-left:6px;font-weight:500}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ---- 3. squelettes de chargement ---- */
+.sk-row{display:flex;align-items:center;gap:14px;padding:6px 0}
+.sk-row .sk{margin:0}
+.sk-dot{width:44px;height:44px;border-radius:14px;flex:none}
+.sk-lines{flex:1;display:grid;gap:8px}
+.set-dl .sk{height:12px;margin:3px 0}
+
+/* ---- 4. micro-interactions ---- */
+.btn{transition:transform var(--m-fast) var(--m-ease),background var(--m),box-shadow var(--m),color var(--m),opacity var(--m),filter var(--m)}
+.btn:active:not(:disabled){transform:scale(.97);transition-duration:90ms}
+.btn.primary:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 4px rgb(var(--acc) / .1),0 18px 34px -12px rgb(var(--acc) / 1)}
+.round,.me-btn{transition:transform var(--m-fast) var(--m-ease),box-shadow var(--m)}
+.round:hover{transform:translateY(-1px);box-shadow:var(--shadow-3),inset 0 0 0 1px var(--line-2)}
+.round:active,.me-btn:active{transform:scale(.95);transition-duration:90ms}
+.sugg,.q,.sw,.seg button,.seg label{transition:transform var(--m-fast) var(--m-ease),background var(--m),color var(--m),box-shadow var(--m)}
+.sugg:active:not(:disabled),.q:active{transform:scale(.97)}
+
+/* cartes : léger soulèvement */
+.hc,.w{transition:transform var(--m) var(--m-ease),box-shadow var(--m) var(--m-ease)}
+@media (hover:hover){
+  .hc:hover,.w:hover{transform:translateY(-2px);box-shadow:var(--shadow-3),inset 0 0 0 1px var(--line-2)}
+  .h-assist:hover{transform:none}
+}
+
+/* champs : bordure et halo animés */
+input.nice,textarea.nice,select.nice{transition:border-color var(--m),box-shadow var(--m) var(--m-ease),background var(--m)}
+input.nice:focus,textarea.nice:focus,select.nice:focus{border-color:rgb(var(--acc) / .6);background:var(--card);box-shadow:0 0 0 4px rgb(var(--acc) / .12),0 8px 24px -14px rgb(var(--acc) / .6)}
+.search{transition:border-color var(--m),box-shadow var(--m) var(--m-ease)}
+.search:focus-within{border-color:rgb(var(--acc) / .6);box-shadow:0 0 0 4px rgb(var(--acc) / .12)}
+.composer{transition:box-shadow var(--m) var(--m-ease)}
+
+/* barre latérale : la pastille active glisse d'un lien à l'autre */
+.nav{position:relative}
+.nav > a,.nav > button{z-index:1}
+.nav-ind{position:absolute;left:0;top:0;border-radius:18px;background:var(--acc-soft);pointer-events:none;z-index:0;opacity:0;
+  transition:transform var(--m) var(--m-ease),height var(--m) var(--m-ease),opacity var(--m-fast)}
+.nav.has-ind a[aria-current=page]{background:transparent}
+.nav-ind.still{transition:none}
+
+/* menus déroulants : apparition douce */
+@keyframes menuIn{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
+.rw-menu{animation:menuIn var(--m-fast) var(--m-ease);transform-origin:top left}
+.modal{animation:menuIn var(--m) var(--m-ease)}
+.scrim{animation-duration:var(--m)}
+
+/* ---- 6. indicateur de confiance ---- */
+.conf{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;
+  color:var(--ink-2);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);margin:0 0 12px;cursor:help;width:max-content}
+.conf i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.conf[data-l=hi] i{background:var(--ok)} .conf[data-l=mid] i{background:var(--saffron)} .conf[data-l=lo] i{background:var(--bad)}
+.conf b{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+
+/* ---- 7. confirmations ---- */
+.toast{animation:toastIn var(--m) var(--m-ease)}
+.toast.ok svg{stroke-dasharray:24;stroke-dashoffset:24;border-radius:50%;animation:draw 260ms 90ms var(--m-ease) forwards,okRing 700ms 120ms ease-out}
+@keyframes okRing{from{box-shadow:0 0 0 0 rgba(74,222,128,.45)}to{box-shadow:0 0 0 8px rgba(74,222,128,0)}}
+
+/* ---- 8. états vides ---- */
+.empty-mini{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 18px}
+.empty-mini .em-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--acc-soft);color:var(--accent)}
+.empty-mini b{color:var(--ink);font-size:14.5px;font-weight:700}
+.empty-mini p{margin:0;max-width:260px}
+.empty-mini .btn{margin-top:6px;height:38px;font-size:13.5px}
+.ins-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:40px 18px}
+.ins-empty .em-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--acc-soft);color:var(--accent)}

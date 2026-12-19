@@ -174,6 +174,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
 </style>
 <link rel="stylesheet" href="/static/studio.css?v=7">
 <link rel="stylesheet" href="/static/home.css?v=4">
+<link rel="stylesheet" href="/static/motion.css?v=1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -308,13 +309,13 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
 
         <section class="hc h-recent">
           <div class="hc-head"><svg class="i"><use href="#i-clock"/></svg><h2>Emails récents</h2><a class="hc-link" href="#inbox">Voir tout<svg class="i"><use href="#i-arrow"/></svg></a></div>
-          <div class="rows" id="recentRows"></div>
+          <div class="rows" id="recentRows"><div class="sk-row"><span class="sk sk-dot"></span><span class="sk-lines"><span class="sk" style="width:55%"></span><span class="sk" style="width:35%"></span></span></div><div class="sk-row"><span class="sk sk-dot"></span><span class="sk-lines"><span class="sk" style="width:55%"></span><span class="sk" style="width:35%"></span></span></div><div class="sk-row"><span class="sk sk-dot"></span><span class="sk-lines"><span class="sk" style="width:55%"></span><span class="sk" style="width:35%"></span></span></div></div>
         </section>
 
         <section class="hc h-perf">
           <div class="hc-head"><svg class="i accent-ic"><use href="#i-chart"/></svg><h2>Votre activité</h2>
             <button class="sel" type="button" id="perfRange" data-d="7">7 derniers jours<svg class="i"><use href="#i-down"/></svg></button></div>
-          <div class="chart" id="perfChart"></div>
+          <div class="chart" id="perfChart"><div class="sk" style="height:100%;min-height:120px;margin:0;border-radius:14px"></div></div>
           <div class="kpis" id="perfKpis"></div>
         </section>
       </div>
@@ -407,11 +408,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
               <button class="btn primary" type="button" id="toRunway" style="margin-top:16px"><svg class="i"><use href="#i-spark"/></svg>Écrire à un prospect</button>
             </div>
             <div class="skel" id="rvSkel" hidden>
-              <ul class="phases" id="phases">
-                <li><span class="pi"></span>Recherche des offres et références dans la base</li>
-                <li><span class="pi"></span>Rédaction de l'email personnalisé</li>
-                <li><span class="pi"></span>Contrôle qualité automatique</li>
-              </ul>
+              <ol class="think" id="think" aria-live="polite" aria-label="Ce que fait MailPilot"></ol>
               <div class="mail"><div class="sk" style="width:58%;height:22px;margin-bottom:26px"></div><div class="sk" style="width:34%"></div><div class="sk" style="width:100%;margin-top:30px"></div><div class="sk" style="width:94%"></div><div class="sk" style="width:97%"></div><div class="sk" style="width:62%"></div><div class="sk" style="width:90%;margin-top:26px"></div><div class="sk" style="width:70%"></div></div>
             </div>
             <div id="rvDraft" hidden>
@@ -422,6 +419,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
                     <button class="btn ghost" type="button" id="cancelEdit" hidden>Annuler</button>
                     <span class="sp"></span><span class="ver" id="dVersion"></span>
                   </div>
+                  <span class="conf" id="dConf" hidden></span>
                   <h2 class="mail-subject" id="dSubject"></h2>
                   <div class="who"><div class="av">NF</div><div class="l"><b id="dFrom">Équipe commerciale NovaFlow</b><span>À <span id="dTo"></span></span></div><time id="dTime"></time></div>
                   <div class="mail-body" id="dBody"></div>
@@ -451,7 +449,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
         <aside class="pane insights" id="insightsPane" aria-label="Analyse de l'email">
           <div class="pane-head"><span class="ai-dot"></span><h2>Analyse</h2><span class="sub" id="mVer"></span></div>
           <div class="pane-body" id="insBody">
-            <p class="ins-empty" id="insEmpty">L'analyse de l'email apparaîtra ici : qualité, personnalisation, appel à l'action, risque spam.</p>
+            <div class="ins-empty" id="insEmpty"><span class="em-ic"><svg class="i"><use href="#i-target"/></svg></span><p class="muted" style="margin:0">L'analyse de l'email apparaîtra ici : qualité, personnalisation, appel à l'action, risque spam.</p></div>
             <div id="insContent" hidden>
               <section class="card q-card" style="--i:0">
                 <div class="ring"><svg viewBox="0 0 56 56"><circle class="track" cx="28" cy="28" r="24"/><circle class="val" id="ringVal" cx="28" cy="28" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"/></svg><b id="ringTxt">0</b></div>
@@ -510,7 +508,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
         </section>
         <section class="hc set-card">
           <div class="hc-head"><svg class="i accent-ic"><use href="#i-spark"/></svg><h2>Modèle et base de connaissances</h2></div>
-          <dl class="set-dl" id="setHealth"><dt>État</dt><dd>Chargement…</dd></dl>
+          <dl class="set-dl" id="setHealth"><dt><span class="sk" style="width:90px"></span></dt><dd><span class="sk" style="width:120px"></span></dd><dt><span class="sk" style="width:120px"></span></dt><dd><span class="sk" style="width:70px"></span></dd></dl>
           <div class="set-row"><div><b>Réindexer la base</b><small>À faire après avoir modifié les fichiers de la base NovaFlow.</small></div><button class="btn line" type="button" id="setReindex"><svg class="i"><use href="#i-refresh"/></svg>Réindexer</button></div>
         </section>
       </div>
@@ -706,6 +704,7 @@ function route() {
   const v = (location.hash || "#home").slice(1); const view = ["home", "studio", "inbox", "dash", "settings"].includes(v) ? v : "home";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "view-" + view));
   document.querySelectorAll("[data-view]").forEach(a => { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  placeNavInd(true);
   if (view === "inbox") loadList();
   if (view === "dash") loadDash();
   if (view === "home") loadHome();
@@ -713,6 +712,18 @@ function route() {
   if (view === "studio" && $("view-studio").dataset.stage === "runway") runway.focus();
 }
 window.addEventListener("hashchange", route);
+/* pastille active qui glisse dans la barre latérale */
+const navInd = document.createElement("span"); navInd.className = "nav-ind still"; navInd.setAttribute("aria-hidden", "true");
+document.querySelector(".nav").prepend(navInd); document.querySelector(".nav").classList.add("has-ind");
+function placeNavInd(animate = true) {
+  const a = document.querySelector('.nav a[aria-current="page"]');
+  if (!a || !a.offsetParent) { navInd.style.opacity = "0"; return; }
+  animate = animate && navInd.style.opacity === "1";
+  navInd.classList.toggle("still", !animate);
+  navInd.style.cssText = `opacity:1;width:${a.offsetWidth}px;height:${a.offsetHeight}px;transform:translate(${a.offsetLeft}px,${a.offsetTop}px)`;
+}
+window.addEventListener("resize", () => placeNavInd(false));
+document.fonts && document.fonts.ready.then(() => placeNavInd(false));
 
 /* Sur mobile, un seul panneau visible à la fois : copilote ou relecture. */
 function setPane(p) {
@@ -848,12 +859,15 @@ const runway = MPRunway.mount({
     addMsg(`Rédige un email pour ${prospect.first_name}${prospect.last_name ? " " + prospect.last_name : ""}, ${prospect.role} chez ${prospect.company}.`, "user");
     setPane("review");
     setStage("work", prospect);
+    thinkProspect = prospect;
     busy(async () => {
       try {
         const res = await api("/api/generate", {method: "POST", body: {session_id: sessionId, prospect}});
+        if (res.draft) await finishThinking(res.draft);
         handle(res);
+        if (res.draft) toast("Email rédigé · prêt pour votre relecture");
         if (!res.draft) setPane("copilot");      // demande de précision : la réponse est dans le copilote
-      } catch (e) { setStage("runway"); throw e; } // erreur : on rend la phrase pour réessayer
+      } catch (e) { failThinking(); await wait(500); setStage("runway"); throw e; } // erreur : on rend la phrase pour réessayer
     }, "Rédaction en cours…", true);
   },
   onFile: (f) => pickCsv(f),
@@ -909,13 +923,54 @@ $("csvGo").onclick = () => {
 /* =========================================================================
    Relecture : le client mail
    ========================================================================= */
-let phaseTimer = null;
+/* ---------- réflexion de l'IA ----------
+   Les étapes suivent le vrai traitement de /api/generate : lecture de la fiche, besoins,
+   recherche dans la base (rapide), puis rédaction par le modèle (le plus long) et contrôle
+   qualité. Les détails affichés viennent de la demande puis de la vraie réponse : rien n'est inventé. */
+const THINK = ["Lecture de la demande", "Repérage des besoins du prospect", "Recherche dans la base NovaFlow", "Choix de l'offre et rédaction de l'email", "Contrôle qualité sur 10 critères"];
+let think = null, thinkProspect = null;
+const CHECK_SVG = `<svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.6 11.5 12.5 4.8"/></svg>`;
+const wait = (ms) => new Promise(r => setTimeout(r, reduceMotion() ? 0 : ms));
+function thinkSet(i, state, detail) {
+  const li = $("think").children[i]; if (!li) return;
+  if (state) li.className = state;
+  if (detail !== undefined) li.querySelector("small").innerHTML = detail;
+}
+function thinkGo(n) { if (!think) return; for (let k = 0; k < n; k++) thinkSet(k, "ok"); thinkSet(n, "now"); think.i = n; }
+function startThinking(p = {}) {
+  stopThinking();
+  $("think").innerHTML = THINK.map(t => `<li><span class="ti">${CHECK_SVG}</span><div><b>${esc(t)}</b><small></small></div></li>`).join("");
+  think = {i: 0, timers: [], t0: Date.now()};
+  const who = [[p.first_name, p.last_name].filter(Boolean).join(" "), p.role, p.company, p.city].filter(Boolean).map(esc).join(" · ");
+  const pain = (p.pain_points || "").trim();
+  thinkGo(0); thinkSet(0, null, who);
+  thinkSet(1, null, pain ? esc(pain) : "Aucun besoin précisé : l'email restera plus général.");
+  const at = (ms, fn) => think.timers.push(setTimeout(fn, reduceMotion() ? 0 : ms));
+  at(450, () => thinkGo(1));
+  at(950, () => thinkGo(2));
+  at(1500, () => { thinkGo(3); thinkSet(3, null, `Le modèle rédige l'email<span class="el" id="thinkEl"></span>`);
+    think.timers.push(setInterval(() => { const el = $("thinkEl"); if (el) el.textContent = `${Math.round((Date.now() - think.t0) / 1000)} s`; }, 1000)); });
+}
+/** Termine la séquence avec les vraies informations du brouillon, puis rend la main. */
+async function finishThinking(d) {
+  if (!think) return; think.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); think.timers = [];
+  const SRC = {offres: "offres", references_clients: "références clients", secteurs: "secteurs", faq_objections: "objections", charte_redactionnelle: "charte de rédaction"};
+  const q = d.quality || {}, src = (d.sources || []).map(x => { const k = x.replace(/\.md$/, ""); return SRC[k] || k.replace(/_/g, " "); });
+  while (think.i < 3) { thinkGo(think.i + 1); await wait(160); }
+  thinkSet(2, "ok", src.length ? `${src.length} documents consultés : ${esc(src.join(", "))}` : "");
+  thinkSet(3, "ok", [d.product ? `Offre retenue : ${esc(d.product)}` : "", q.regenerated ? `réécrit ${q.regenerated} fois après le contrôle` : ""].filter(Boolean).join(" · ") || "Email rédigé");
+  thinkSet(4, "now"); await wait(260);
+  const n = (q.issues || []).length;
+  thinkSet(4, "ok", `${q.score ?? "—"}/100 · ${n ? `${n} point${n > 1 ? "s" : ""} à vérifier` : "tous les critères sont respectés"}`);
+  await wait(420); think = null;
+}
+function failThinking() { if (!think) return; think.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); thinkSet(think.i, "fail"); think = null; }
+function stopThinking() { if (think) think.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); think = null; }
 function startSkeleton() {
   $("rvEmpty").hidden = true; $("rvDraft").hidden = true; $("rvSkel").hidden = false; $("actionbar").classList.remove("on"); $("dStatus").hidden = true;
-  const lis = [...$("phases").children]; lis.forEach(l => l.className = ""); let k = 0; lis[0].className = "now";
-  clearInterval(phaseTimer); phaseTimer = setInterval(() => { if (k < lis.length - 1) { lis[k].className = "ok"; k++; lis[k].className = "now"; } }, 7000);
+  startThinking(thinkProspect || {});
 }
-function stopSkeleton() { clearInterval(phaseTimer); $("rvSkel").hidden = true; if (!current) $("rvEmpty").hidden = false; else { $("rvDraft").hidden = false; } }
+function stopSkeleton() { stopThinking(); $("rvSkel").hidden = true; if (!current) $("rvEmpty").hidden = false; else { $("rvDraft").hidden = false; } }
 function clearDraft(){ current = null; editing = false; $("rvDraft").hidden = true; $("rvSkel").hidden = true; $("rvEmpty").hidden = false; $("actionbar").classList.remove("on"); $("dStatus").hidden = true;
   $("insContent").hidden = true; $("insEmpty").hidden = false; $("mVer").textContent = ""; renderSuggestions(); }
 
@@ -948,6 +1003,7 @@ function showDraft(d, fresh = false) {
   $("dTo").textContent = [p.first_name, p.last_name].filter(Boolean).join(" ") + (p.company ? ` · ${p.company}` : "") + (p.email ? ` <${p.email}>` : "");
   $("dTime").textContent = ago(d.updated_at || d.created_at);
   $("dVersion").textContent = `Version ${d.version}${d.product ? " · " + d.product : ""}`;
+  const cf = confidenceOf(q); $("dConf").hidden = !cf; if (cf) { $("dConf").dataset.l = cf.l; $("dConf").title = cf.tip; $("dConf").innerHTML = `<i></i>${cf.label} <b>(${s} %)</b>`; }
   $("dSources").innerHTML = (d.sources || []).map(x => `<span class="tag">${icon("book")}${esc(x)}</span>`).join("");
   $("dSources").hidden = !(d.sources || []).length;
   const mail = $("mail"); mail.classList.remove("flyaway"); mail.hidden = d.status === "sent" && prevStatus !== "approved" ? false : false;
@@ -960,7 +1016,7 @@ function showDraft(d, fresh = false) {
   $("actionbar").classList.add("on");
   refreshActions(); renderSuggestions();
   mail.classList.toggle("fresh", !!fresh);
-  if (fresh) { $("rvScroll").scrollTop = 0; if (isMobile()) setPane("review"); }
+  if (fresh) { $("rvScroll").scrollTop = 0; if (isMobile()) setPane("review"); revealDraft(); }
   $("insEmpty").hidden = true; $("insContent").hidden = false;
   $("mVer").textContent = `Version ${d.version}`;
   loadAnalysis(d);
@@ -972,6 +1028,22 @@ function showDraft(d, fresh = false) {
       return `<li><b>v${esc(h.version)}</b> · ${esc(label)} <span class="muted">(${esc(h.actor === "user" ? "vous" : h.actor)})</span><time>${esc(ago(h.created_at))}</time></li>`; }).join("");
   }).catch(() => {});
 }
+/** Confiance affichée = résultat du vrai contrôle qualité (score sur 100, critères respectés). */
+function confidenceOf(q) {
+  if (!q || typeof q.score !== "number") return null;
+  const c = q.checks || {}, n = Object.keys(c).length, ok = Object.values(c).filter(Boolean).length;
+  const l = q.passed !== false && q.score >= 90 ? "hi" : q.score >= 75 ? "mid" : "lo";
+  return {l, label: {hi: "Confiance élevée", mid: "Confiance moyenne", lo: "Confiance faible"}[l],
+    tip: `Calculée par le contrôle qualité${n ? ` : ${ok} critères sur ${n} respectés` : ""}. Relisez toujours avant de valider.`};
+}
+/** Révélation progressive : étapes, puis analyse, puis email, puis boutons. */
+function revealDraft() {
+  if (reduceMotion()) return;
+  const k = [{opacity: 0, transform: "translateY(6px)"}, {opacity: 1, transform: "none"}];
+  [[document.querySelector("#reviewPane .rv-head"), 0], [$("insContent"), 80], [$("mail"), 150], [$("actionbar"), 300]]
+    .forEach(([el, delay]) => el && el.animate(k, {duration: 230, delay, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards"}));
+}
+
 /* =========================================================================
    Analyse de l'email (GET /api/drafts/{id}/analysis, calculée sans appel au modèle)
    ========================================================================= */
@@ -1086,7 +1158,7 @@ function renderList() {
   const ds = draftsCache.filter(d => !q || JSON.stringify([d.prospect, d.subject]).toLowerCase().includes(q));
   if (!ds.length) {
     $("listBox").innerHTML = `<div class="list"><div class="empty" style="padding:56px 20px"><svg class="illu" viewBox="0 0 148 112" aria-hidden="true"><g class="float"><rect x="30" y="22" width="88" height="64" rx="10" fill="var(--surface-2)" stroke="var(--line-2)" stroke-width="1.5"/><path d="M30 60h24l6 10h28l6-10h24" fill="none" stroke="var(--line-2)" stroke-width="1.5"/></g></svg>
-      <h3>${q ? "Aucun résultat" : filter ? "Rien dans cette catégorie" : "Aucun brouillon pour l'instant"}</h3><p>${q ? "Essayez un autre nom ou une autre entreprise." : "Les emails rédigés dans le Studio apparaissent ici."}</p>
+      <h3>${q ? "Aucun résultat" : filter ? "Rien dans cette catégorie" : "Aucun brouillon pour l'instant"}</h3><p>${q ? "Essayez un autre nom ou une autre entreprise." : "Les emails rédigés dans l'Espace IA apparaissent ici."}</p>
       ${q || filter ? "" : `<a class="btn primary" href="#studio" style="margin-top:14px;text-decoration:none">${icon("pen")}Rédiger un email</a>`}</div></div>`;
     return;
   }
@@ -1155,7 +1227,7 @@ async function loadDash() {
     `<div class="w donut-w" style="animation-delay:260ms"><h3>${icon("target")}Répartition par statut</h3>
       <div class="donut"><div class="c"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="50" stroke="var(--bg-2)"/>${segs}</svg><b>${total}<small>emails</small></b></div>
       <ul class="dl">${["sent", "approved", "pending_review", "rejected"].map(s => `<li><i style="background:${SCOL[s]}"></i>${STATUS[s]}<b>${by[s] || 0}</b></li>`).join("")}</ul></div></div>` +
-    `<div class="w feed-w" style="animation-delay:300ms"><h3>${icon("clock")}Activité récente</h3>${feed ? `<ul class="feed">${feed}</ul>` : `<div class="empty" style="padding:30px 10px"><p>Aucune activité. Rédigez un premier email dans le Studio.</p></div>`}</div>` +
+    `<div class="w feed-w" style="animation-delay:300ms"><h3>${icon("clock")}Activité récente</h3>${feed ? `<ul class="feed">${feed}</ul>` : `<div class="empty" style="padding:30px 10px"><p>Aucune activité. Rédigez un premier email dans l'Espace IA.</p></div>`}</div>` +
     `<div class="w quick-w" style="animation-delay:340ms"><h3>${icon("bolt")}Actions rapides</h3>
       <div class="qa">
         <button type="button" data-qa="new"><span class="qi">${icon("plus")}</span><div><b>Nouveau prospect</b><small>Décrire un prospect dans l'Espace IA</small></div></button>
@@ -1277,7 +1349,8 @@ async function loadHome() {
     return `<button type="button" class="row" data-id="${esc(d.id)}"><span class="co" style="background:${bg};color:${fg}">${esc((p.company || "?")[0].toUpperCase())}</span>
       <span class="tx"><b>${esc(p.company || "Prospect")}</b><small>${esc([p.first_name, p.last_name].filter(Boolean).join(" "))} · ${esc(ago(d.updated_at || d.created_at))}${score}</small></span>
       <span class="stat-pill" data-s="${esc(d.status)}">${esc(STATUS[d.status] || d.status)}</span><span class="arr">${icon("arrow")}</span></button>`; }).join("")
-    : `<div class="empty-mini">Vos emails apparaîtront ici après le premier prospect.</div>`;
+    : `<div class="empty-mini fade-in"><span class="em-ic">${icon("send")}</span><b>Aucun email pour l'instant</b><p>Décrivez un premier prospect : MailPilot rédige l'email, vous le validez.</p><a class="btn primary" href="#studio">${icon("spark")}Écrire au premier prospect</a></div>`;
+  $("recentRows").classList.remove("fade-in"); void $("recentRows").offsetWidth; $("recentRows").classList.add("fade-in");
   $("recentRows").querySelectorAll(".row").forEach(b => b.onclick = () => openFromHome(drafts.find(x => x.id === b.dataset.id)));
   renderPerf();
 }
@@ -1336,7 +1409,9 @@ async function loadSettings() {
       + row("Modèle de rédaction", l.chat_model_ready ? `<span class="okc">${icon("check")}Prêt</span>` : `<span class="badc">Indisponible</span>`)
       + row("Modèle de recherche", l.embed_model_ready ? `<span class="okc">${icon("check")}Prêt</span>` : `<span class="badc">Indisponible</span>`)
       + row("Base NovaFlow", `${h.kb_chunks ?? "—"} extraits`)
-      + row("Accès", h.auth_required ? "Protégé par jeton" : "Libre (usage local)");
+      + row("Accès", h.auth_required ? "Protégé par jeton" : "Libre (usage local)")
+      + row("Envoi", h.delivery === "smtp" ? "Réel (SMTP)" : "Démonstration : fichiers .eml dans data/outbox");
+    $("setHealth").classList.add("fade-in");
   } catch { $("setHealth").innerHTML = `<dt>État</dt><dd><span class="badc">Serveur injoignable</span></dd>`; }
 }
 document.querySelectorAll("[data-set-theme]").forEach(b => b.onclick = () => setTheme(b.dataset.setTheme));
@@ -1344,7 +1419,7 @@ document.querySelectorAll("[data-set-accent]").forEach(b => b.onclick = () => se
 $("setName").onclick = () => $("meBtn").click();
 $("setToken").onclick = () => askToken();
 $("setReindex").onclick = async () => { const b = $("setReindex"); b.disabled = true;
-  try { const r = await api("/api/admin/reindex", {method: "POST"}); toast(`Base réindexée : ${r.chunks} extraits.`); refreshHealth(); loadSettings(); }
+  try { const r = await api("/api/admin/reindex", {method: "POST"}); toast(`Connaissances mises à jour : ${r.chunks} extraits.`); refreshHealth(); loadSettings(); }
   catch (e) { toast(e.message || "Réindexation impossible.", "bad"); } finally { b.disabled = false; } };
 
 /** État du modèle et de la base : barre latérale, assistant, écran d'ouverture. */
