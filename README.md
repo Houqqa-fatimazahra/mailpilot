@@ -35,6 +35,7 @@ Le mode mock produit des réponses déterministes : il sert aux tests et à la d
 ## Tests et évaluation
 ```bash
 pytest -q                                          # 50 tests automatisés (mode mock)
+node --test tests/js/*.test.js                     # 12 tests de l'analyse de phrase (écran d'ouverture)
 python scripts/evaluate.py --provider ollama       # évaluation réelle sur eval/test_cases.json
 python scripts/evaluate.py --provider ollama --no-expansion   # ablation RAG
 ```
@@ -51,7 +52,7 @@ app/            backend FastAPI
   prompts.py      prompts versionnés
   db.py           SQLite : sessions, mémoire, brouillons versionnés, audit, retours, métriques
   mailer.py       envoi SMTP ou fichier .eml (par défaut)
-static/         interface web (fiche prospect, chat, revue/validation, indicateurs)
+static/         interface web (écran d'ouverture en une phrase, chat, revue/validation, indicateurs)
 data/           base de connaissances NovaFlow, jeu de transfert AgriSense, CSV d'exemple
 eval/           cas de test et résultats
 scripts/        évaluation, réindexation, lancement local
@@ -69,7 +70,7 @@ docs/           architecture, déploiement, guide utilisateur, plan de tests, d�
 |---|---|---|
 | GET | `/api/health` | état du LLM et de l'index |
 | POST | `/api/chat` | message conversationnel (session) |
-| POST | `/api/generate` | génération depuis une fiche prospect |
+| POST | `/api/generate` | génération à partir d'un prospect (champs extraits de la phrase saisie) |
 | POST | `/api/generate/batch` | génération par lot (CSV, 20 max) |
 | GET/PATCH | `/api/drafts/{id}` | consulter / modifier un brouillon |
 | POST | `/api/drafts/{id}/approve\|reject\|send` | validation humaine puis envoi |

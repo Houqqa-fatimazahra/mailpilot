@@ -129,7 +129,7 @@ kbd{font:500 11px/1 var(--font);padding:3px 6px;border-radius:5px;border:1px sol
 .btn .k{font-size:11px;opacity:.7;font-weight:500;margin-left:4px}
 
 /* ---------- STUDIO ---------- */
-.studio{flex:1;min-height:0;display:grid;grid-template-columns:340px minmax(320px,1fr) minmax(440px,1.25fr);gap:14px;padding:0 14px 14px 14px}
+.studio{flex:1;min-height:0;display:grid;grid-template-columns:minmax(340px,.85fr) minmax(460px,1.3fr);gap:14px;padding:0 14px 14px 14px}
 .pane{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-1);display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .pane-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .pane-head h2{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em}
@@ -137,41 +137,7 @@ kbd{font:500 11px/1 var(--font);padding:3px 6px;border-radius:5px;border:1px sol
 .pane-body{flex:1;overflow:auto;padding:18px}
 .seg-panes{display:none}
 
-/* -- brief -- */
-.field{position:relative;margin-bottom:12px}
-.field input,.field textarea{width:100%;height:50px;padding:20px 13px 6px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2);transition:border-color .18s,box-shadow .18s,background .18s;font-size:15px;outline:0}
-.field textarea{height:auto;min-height:76px;resize:vertical;padding-top:24px;line-height:1.45}
-.field label{position:absolute;left:14px;top:15px;color:var(--muted);font-size:14.5px;pointer-events:none;transform-origin:left top;transition:transform .2s var(--ease),color .2s,top .2s var(--ease)}
-.field input:focus,.field textarea:focus{border-color:var(--pine);background:var(--surface);box-shadow:0 0 0 4px var(--pine-glow)}
-.field input:focus+label,.field input:not(:placeholder-shown)+label,.field textarea:focus+label,.field textarea:not(:placeholder-shown)+label{top:7px;transform:scale(.78);color:var(--muted)}
-.field input:focus+label,.field textarea:focus+label{color:var(--pine)}
-.field .req{color:var(--saffron)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.group-label{font-size:12.5px;font-weight:550;color:var(--ink-2);margin:16px 0 8px;display:flex;align-items:center;gap:6px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{position:relative}
-.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
-.chip span{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid var(--line-2);font-size:13px;color:var(--ink-2);background:var(--surface);transition:all .18s var(--ease)}
-.chip:hover span{border-color:var(--faint)}
-.chip input:checked+span{background:var(--pine-soft);border-color:var(--pine);color:var(--ink);font-weight:550}
-.chip input:focus-visible+span{outline:2px solid var(--pine);outline-offset:2px}
-.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--bg-2);gap:2px}
-.seg label,.seg button{position:relative;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:550;color:var(--muted);cursor:pointer;transition:color .18s}
-.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
-.seg label:has(input:checked),.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-1)}
-details.more{margin-top:6px;border-top:1px solid var(--line);padding-top:12px}
-details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:550;color:var(--ink-2);padding:4px 0 10px}
-details.more>summary::-webkit-details-marker{display:none}
-details.more>summary svg{transition:transform .2s var(--ease)}
-details.more[open]>summary svg{transform:rotate(90deg)}
-.brief-foot{padding:14px 18px;border-top:1px solid var(--line);background:var(--surface)}
-.drop{margin-top:18px;border:1.5px dashed var(--line-2);border-radius:var(--r-md);padding:18px;text-align:center;color:var(--muted);transition:all .2s var(--ease);cursor:pointer;position:relative}
-.drop:hover,.drop.over{border-color:var(--pine);background:var(--pine-soft);color:var(--ink)}
-.drop.over{transform:scale(1.01)}
-.drop svg.big{width:26px;height:26px;margin:0 auto 6px;display:block;color:var(--pine)}
-.drop b{display:block;color:var(--ink);font-weight:550;font-size:13.5px}
-.drop small{font-size:12px}
-.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+/* -- fichier CSV (Runway) -- */
 .file-card{display:none;margin-top:10px;padding:12px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface-2);text-align:left}
 .file-card.on{display:block;animation:pop .3s var(--ease)}
 .file-card .row{display:flex;align-items:center;gap:10px}
@@ -224,10 +190,6 @@ details.more[open]>summary svg{transform:rotate(90deg)}
 .illu{width:148px;height:112px}
 .illu .float{animation:floaty 5s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.starters{display:grid;gap:8px;margin-top:20px;width:100%;max-width:360px}
-.starter{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line);text-align:left;transition:all .2s var(--ease);box-shadow:var(--shadow-1)}
-.starter:hover{border-color:var(--pine);transform:translateY(-2px);box-shadow:var(--shadow-2)}
-.starter .ini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:650;flex:none}
 .starter b{display:block;font-weight:550;font-size:13.5px}
 .starter small{color:var(--muted);font-size:12px}
 .starter svg{margin-left:auto;color:var(--faint)}
@@ -449,9 +411,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
 
 /* ---------- adaptatif ---------- */
 @media (max-width:1380px){
-  .studio{grid-template-columns:minmax(330px,.95fr) minmax(440px,1.25fr)}
-  .studio[data-left=brief] #copilotPane, .studio[data-left=copilot] #briefPane{display:none}
-  .seg-panes{display:flex;padding:0 14px 12px}
+  .studio{grid-template-columns:minmax(300px,.85fr) minmax(420px,1.25fr)}
 }
 @media (max-width:1100px){
   :root{--side:72px}
@@ -470,8 +430,8 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
   .topbar p{display:none}
   #newBtn{width:40px;padding:0;font-size:0;gap:0}#newBtn svg{width:18px;height:18px}
   .studio{grid-template-columns:1fr;padding:0 10px 10px}
-  .studio #briefPane,.studio #copilotPane,.studio #reviewPane{display:none}
-  .studio[data-m=brief] #briefPane,.studio[data-m=copilot] #copilotPane,.studio[data-m=review] #reviewPane{display:flex}
+  .studio #copilotPane,.studio #reviewPane{display:none}
+  .studio[data-m=copilot] #copilotPane,.studio[data-m=review] #reviewPane{display:flex}
   .pane{min-height:calc(100dvh - 200px)}
   .seg-panes{display:flex;padding:0 10px 10px}
   .seg-panes .seg{width:100%} .seg-panes .seg button{flex:1}
@@ -495,6 +455,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+<link rel="stylesheet" href="/static/runway.css?v=1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -526,66 +487,50 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
 
   <main class="main">
     <!-- ================= STUDIO ================= -->
-    <section class="view" id="view-studio" aria-label="Studio">
+    <section class="view" id="view-studio" aria-label="Studio" data-stage="runway">
+      <!-- ================= Runway : écran d'ouverture ================= -->
+      <div id="runway">
+        <div class="rw-inner">
+          <h1 class="rw-q">À qui écrit-on&nbsp;?</h1>
+          <div class="rw-field" id="rwField">
+            <div class="rw-mirror" id="rwMirror" aria-hidden="true"></div>
+            <textarea id="rwInput" rows="1" maxlength="1500" spellcheck="false" autocomplete="off"
+              aria-label="Décrivez le prospect en une phrase" aria-describedby="rwHint"
+              placeholder="Un nom, un poste, une entreprise… ou collez un profil LinkedIn"></textarea>
+            <button class="rw-go" id="rwGo" type="button" aria-label="Rédiger l'email" aria-disabled="true"><svg class="i"><use href="#i-up"/></svg></button>
+          </div>
+          <div class="rw-hint" id="rwHint" aria-live="polite"></div>
+          <div class="rw-heard" id="rwHeard" role="group" aria-label="Ce que MailPilot a compris (cliquer pour corriger)" hidden></div>
+          <div class="rw-meta">
+            <span class="rw-knows" id="rwKnows">Connexion à la base NovaFlow…</span>
+            <span class="rw-waiting" id="rwWaiting" hidden></span>
+          </div>
+          <div class="rw-try"><span>Essayer avec</span><span id="rwExamples" style="display:contents"></span></div>
+          <label class="rw-csv" id="drop"><input type="file" id="csv" accept=".csv" class="sr">Plusieurs prospects ? <u>Importer un fichier CSV</u>, 20 au maximum</label>
+        <div class="file-card" id="fileCard">
+          <div class="row"><svg class="i" style="color:var(--pine)"><use href="#i-file"/></svg>
+            <div class="meta"><b id="fileName">fichier.csv</b><span id="fileInfo" class="muted"></span></div>
+            <button class="icon-btn" type="button" id="fileClear" aria-label="Retirer le fichier"><svg class="i"><use href="#i-x"/></svg></button>
+          </div>
+          <div class="progress" id="csvProg"><i></i></div>
+          <button class="btn line wide" type="button" id="csvGo" style="margin-top:10px"><svg class="i"><use href="#i-layers"/></svg>Rédiger les emails du fichier</button>
+        </div>
+        </div>
+        <div class="rw-drop" aria-hidden="true"><div><b>Déposez le fichier ici</b><small>MailPilot rédige un email par prospect, 20 au maximum.</small></div></div>
+      </div>
+
+      <!-- ================= Espace de travail ================= -->
       <div class="topbar">
-        <div><h1 id="greet">Studio</h1><p>Décrivez un prospect, MailPilot rédige, vous relisez et validez.</p></div>
+        <div class="wk-who" id="wkWho"></div>
         <div class="grow"></div>
+        <button class="btn ghost wk-edit" type="button" id="editBrief"><svg class="i"><use href="#i-pen"/></svg><span>Modifier la demande</span></button>
         <button class="btn line" type="button" id="newBtn"><svg class="i"><use href="#i-plus"/></svg>Nouveau prospect</button>
       </div>
       <div class="seg-panes"><div class="seg" role="group" aria-label="Panneau affiché">
-        <button type="button" data-pane="brief" aria-pressed="true">Fiche</button>
         <button type="button" data-pane="copilot" aria-pressed="false">Copilote</button>
-        <button type="button" data-pane="review" class="m-only" aria-pressed="false">Relecture</button>
+        <button type="button" data-pane="review" aria-pressed="true">Relecture</button>
       </div></div>
-      <div class="studio" id="studio" data-left="brief" data-m="brief">
-        <!-- fiche prospect -->
-        <div class="pane" id="briefPane">
-          <div class="pane-head"><svg class="i" style="color:var(--pine)"><use href="#i-user"/></svg><h2>Fiche prospect</h2><span class="sub">* obligatoire</span></div>
-          <form id="pform" style="display:contents" novalidate>
-            <div class="pane-body">
-              <div class="grid2">
-                <div class="field"><input name="first_name" id="f_first" placeholder=" " required autocomplete="off"><label for="f_first">Prénom <span class="req">*</span></label></div>
-                <div class="field"><input name="last_name" id="f_last" placeholder=" " autocomplete="off"><label for="f_last">Nom</label></div>
-              </div>
-              <div class="field"><input name="role" id="f_role" placeholder=" " required autocomplete="off"><label for="f_role">Poste <span class="req">*</span></label></div>
-              <div class="field"><input name="company" id="f_company" placeholder=" " required autocomplete="off"><label for="f_company">Entreprise <span class="req">*</span></label></div>
-              <div class="group-label">Secteur</div>
-              <div class="chips" id="sectors"></div>
-              <div class="grid2" style="margin-top:14px">
-                <div class="field"><input name="city" id="f_city" placeholder=" " autocomplete="off"><label for="f_city">Ville</label></div>
-                <div style="display:flex;align-items:center"><div class="seg" role="radiogroup" aria-label="Langue de l'email">
-                  <label><input type="radio" name="language" value="fr" checked>Français</label>
-                  <label><input type="radio" name="language" value="en">English</label>
-                </div></div>
-              </div>
-              <details class="more" id="moreCtx" open>
-                <summary><svg class="i" style="width:14px;height:14px"><use href="#i-chev"/></svg>Contexte, pour un email plus juste</summary>
-                <div class="field"><input name="pain_points" id="f_pain" placeholder=" " autocomplete="off"><label for="f_pain">Besoin ou difficulté connus</label></div>
-                <div class="field"><input name="email" id="f_email" type="email" placeholder=" " autocomplete="off"><label for="f_email">Email du prospect</label></div>
-                <div class="field"><textarea name="notes" id="f_notes" placeholder=" " rows="2"></textarea><label for="f_notes">Notes du commercial</label></div>
-              </details>
-
-              <div class="drop" id="drop">
-                <input type="file" id="csv" accept=".csv" aria-label="Importer un fichier CSV de prospects">
-                <svg class="i big"><use href="#i-upload"/></svg>
-                <b>Plusieurs prospects ? Déposez un CSV</b>
-                <small>ou cliquez pour choisir · 20 prospects au maximum</small>
-              </div>
-              <div class="file-card" id="fileCard">
-                <div class="row"><svg class="i" style="color:var(--pine)"><use href="#i-file"/></svg>
-                  <div class="meta"><b id="fileName">fichier.csv</b><span id="fileInfo" class="muted"></span></div>
-                  <button class="icon-btn" type="button" id="fileClear" aria-label="Retirer le fichier"><svg class="i"><use href="#i-x"/></svg></button>
-                </div>
-                <div class="progress" id="csvProg"><i></i></div>
-                <button class="btn line wide" type="button" id="csvGo" style="margin-top:10px"><svg class="i"><use href="#i-layers"/></svg>Rédiger les emails du fichier</button>
-              </div>
-            </div>
-            <div class="brief-foot">
-              <button class="btn primary lg wide" type="submit" id="genBtn"><svg class="i"><use href="#i-spark"/></svg>Rédiger l'email<span class="k">Ctrl ↵</span></button>
-            </div>
-          </form>
-        </div>
-
+      <div class="studio" id="studio" data-m="review">
         <!-- copilote -->
         <div class="pane" id="copilotPane">
           <div class="pane-head"><svg class="i" style="color:var(--pine)"><use href="#i-chat"/></svg><h2>Copilote</h2><span class="sub">Modifier, demander, préciser</span></div>
@@ -614,9 +559,9 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
                   <path d="M106.5 22.5l4 3.6 6.5-7.4" fill="none" stroke="var(--pine-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
                 </g>
               </svg>
-              <h3>Votre prochain email apparaîtra ici</h3>
-              <p>Remplissez la fiche, ou essayez avec un prospect d'exemple. Rien ne part sans votre validation.</p>
-              <div class="starters" id="starters"></div>
+              <h3>Aucun email affiché</h3>
+              <p>Décrivez un prospect en une phrase, MailPilot rédige l'email. Rien ne part sans votre validation.</p>
+              <button class="btn primary" type="button" id="toRunway" style="margin-top:16px"><svg class="i"><use href="#i-pen"/></svg>Écrire à un prospect</button>
             </div>
             <!-- génération -->
             <div class="skel" id="rvSkel" hidden>
@@ -755,6 +700,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
 
+<script src="/static/runway.js?v=2"></script>
 <script>
 {
 /* =========================================================================
@@ -865,19 +811,19 @@ function route() {
   document.querySelectorAll("[data-view]").forEach(a => { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (view === "inbox") loadList();
   if (view === "dash") loadDash();
+  if (view === "studio" && $("view-studio").dataset.stage === "runway") runway.focus();
 }
 window.addEventListener("hashchange", route);
 
+/* Sur mobile, un seul panneau visible à la fois : copilote ou relecture. */
 function setPane(p) {
-  const st = $("studio");
-  if (p === "review") st.dataset.m = "review"; else { st.dataset.left = p; st.dataset.m = p; }
+  if (p !== "review") p = "copilot";
+  $("studio").dataset.m = p;
   document.querySelectorAll("[data-pane]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pane === p)));
 }
 document.querySelectorAll("[data-pane]").forEach(b => b.onclick = () => setPane(b.dataset.pane));
 const isMobile = () => matchMedia("(max-width:860px)").matches;
 const isMid = () => matchMedia("(max-width:1380px)").matches;
-function updateSegForLayout(){ document.querySelectorAll('[data-pane="review"]').forEach(b => b.hidden = !isMobile()); }
-addEventListener("resize", updateSegForLayout);
 
 /* ---------- thème ---------- */
 function applyThemeIcon(){ const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -918,8 +864,9 @@ async function busy(fn, label = "MailPilot réfléchit…", generating = false) 
   finally { t.remove(); busyCount--; if (!busyCount) setBusy(false); }
 }
 function setBusy(on) {
-  ["genBtn", "sendMsg", "csvGo", "approveBtn", "rejectBtn", "sendBtn", "saveBtn", "editBtn"].forEach(id => { $(id).disabled = on; });
-  document.querySelectorAll(".sugg,.starter").forEach(b => b.disabled = on);
+  ["sendMsg", "csvGo", "approveBtn", "rejectBtn", "sendBtn", "saveBtn", "editBtn"].forEach(id => { $(id).disabled = on; });
+  document.querySelectorAll(".sugg").forEach(b => b.disabled = on);
+  runway.setDisabled(on);
   if (!on) { refreshActions(); renderSuggestions(); }
 }
 
@@ -947,39 +894,62 @@ $("input").addEventListener("input", autosize);
 $("input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); } });
 
 /* =========================================================================
-   Fiche prospect
+   Studio : écran d'ouverture (Runway) ↔ espace de travail
+   La phrase est analysée par static/runway.js ; on envoie à /api/generate
+   le même objet prospect que l'ancienne fiche.
    ========================================================================= */
-$("sectors").innerHTML = SECTORS.map((s, k) => `<label class="chip"><input type="radio" name="sector" value="${esc(s)}" id="sec${k}"><span>${esc(s)}</span></label>`).join("");
-// un clic sur un secteur déjà choisi le désélectionne
-$("sectors").addEventListener("click", (e) => { const inp = e.target.closest(".chip")?.querySelector("input"); if (!inp) return;
-  if (inp.dataset.was === "1") { inp.checked = false; inp.dataset.was = ""; e.preventDefault(); } else { $("sectors").querySelectorAll("input").forEach(i => i.dataset.was = ""); setTimeout(() => inp.dataset.was = inp.checked ? "1" : "", 0); } });
+let briefText = "";   // phrase à l'origine du brouillon affiché ("" s'il vient de la liste)
 
-const STARTERS = [
-  {first_name: "Salma", last_name: "Idrissi", role: "Directrice administrative et financière", company: "Atlas Transports", sector: "Transport et logistique", city: "Casablanca", email: "salma.idrissi@example.com", pain_points: "retards de paiement clients", notes: "Rencontrée au salon Logismed", language: "fr"},
-  {first_name: "Youssef", last_name: "Benali", role: "Directeur commercial", company: "Medi Distribution", sector: "Distribution et commerce", city: "Fès", email: "y.benali@example.com", pain_points: "suivi des devis", notes: "", language: "fr"},
-  {first_name: "Nadia", last_name: "", role: "Directrice d'agence", company: "Riad Habitat", sector: "Immobilier", city: "Marrakech", email: "", pain_points: "réactivité face aux acheteurs", notes: "", language: "fr"},
-];
-$("starters").innerHTML = STARTERS.map((p, k) => `<button type="button" class="starter" data-k="${k}">${avatar(p)}<div><b>${esc(p.first_name)} ${esc(p.last_name)} · ${esc(p.company)}</b><small>${esc(p.role)} · ${esc(p.pain_points)}</small></div>${icon("arrow")}</button>`).join("");
-$("starters").querySelectorAll(".starter").forEach(b => b.onclick = () => { fillForm(STARTERS[+b.dataset.k]); if (isMobile()) setPane("brief"); else if (isMid()) setPane("brief");
-  $("genBtn").animate([{boxShadow: "0 0 0 0 var(--pine-glow)"}, {boxShadow: "0 0 0 10px transparent"}], {duration: 900, iterations: 2}); toast("Fiche remplie, cliquez sur « Rédiger l'email »."); });
-function fillForm(p) {
-  const f = $("pform");
-  ["first_name", "last_name", "role", "company", "city", "email", "pain_points", "notes"].forEach(k => { f.elements[k].value = p[k] || ""; });
-  f.querySelectorAll('input[name=sector]').forEach(i => { i.checked = i.value === p.sector; i.dataset.was = i.checked ? "1" : ""; });
-  f.querySelectorAll('input[name=language]').forEach(i => i.checked = i.value === (p.language || "fr"));
+function morph(fn) {
+  const animate = document.startViewTransition && $("view-studio").classList.contains("on")
+    && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  animate ? document.startViewTransition(fn) : fn();
 }
-function resetForm(){ $("pform").reset(); $("sectors").querySelectorAll("input").forEach(i => i.dataset.was = ""); $("f_first").focus(); }
-$("newBtn").onclick = () => { resetForm(); clearDraft(); setPane("brief"); };
+function renderWho(p = {}) {
+  const name = [p.first_name, p.last_name].filter(Boolean).join(" ") || "Prospect";
+  const sub = [p.role, p.company, p.city].filter(Boolean).join(" · ");
+  $("wkWho").innerHTML = `${avatar(p)}<div><b>${esc(name)}</b><small>${esc(sub)}</small></div>`;
+}
+function setStage(stage, prospect) {
+  const v = $("view-studio");
+  if (prospect) renderWho(prospect);
+  if (v.dataset.stage !== stage) morph(() => { v.dataset.stage = stage; });
+  if (stage === "runway") runway.focus();
+}
+/** Revenir à l'écran d'ouverture. fresh = nouveau prospect ; sinon on reprend la demande affichée. */
+function goRunway(fresh = false) {
+  if (location.hash !== "#studio") location.hash = "#studio";
+  if (fresh) { runway.reset(); clearDraft(); }
+  else if (current && !briefText) runway.setFromProspect(current.prospect || {});
+  setStage("runway");
+}
 
-$("pform").onsubmit = (e) => {
-  e.preventDefault(); const f = e.target;
-  for (const n of ["first_name", "role", "company"]) { const el = f.elements[n]; if (!el.value.trim()) { el.focus(); el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}], {duration: 260}); toast("Prénom, poste et entreprise sont nécessaires.", "bad"); return; } }
-  const fd = new FormData(f); const p = Object.fromEntries(fd); p.sector = p.sector || ""; p.language = p.language || "fr";
-  addMsg(`Rédige un email pour ${p.first_name}${p.last_name ? " " + p.last_name : ""}, ${p.role} chez ${p.company}.`, "user");
-  if (isMobile()) setPane("review"); else if (isMid()) setPane("copilot");
-  busy(async () => handle(await api("/api/generate", {method: "POST", body: {session_id: sessionId, prospect: p}})), "Rédaction en cours…", true);
-};
-document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && document.activeElement?.closest("#pform")) { e.preventDefault(); $("pform").requestSubmit(); } });
+const runway = MPRunway.mount({
+  esc, icon, avatar,
+  onSubmit(prospect, text) {
+    briefText = text;
+    clearDraft();
+    addMsg(`Rédige un email pour ${prospect.first_name}${prospect.last_name ? " " + prospect.last_name : ""}, ${prospect.role} chez ${prospect.company}.`, "user");
+    setPane("review");
+    setStage("work", prospect);
+    busy(async () => {
+      try {
+        const res = await api("/api/generate", {method: "POST", body: {session_id: sessionId, prospect}});
+        handle(res);
+        if (!res.draft) setPane("copilot");      // demande de précision : la réponse est dans le copilote
+      } catch (e) { setStage("runway"); throw e; } // erreur : on rend la phrase pour réessayer
+    }, "Rédaction en cours…", true);
+  },
+  onFile: (f) => pickCsv(f),
+  onOpenQueue: () => { location.hash = "#inbox"; setTimeout(() => document.querySelector('#filters [data-f="pending_review"]').click(), 50); },
+});
+$("newBtn").onclick = () => goRunway(true);
+$("editBrief").onclick = () => goRunway(false);
+$("toRunway").onclick = () => goRunway(true);
+// Échap sur l'écran d'ouverture : retour au brouillon en cours, s'il y en a un
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && current && $("view-studio").dataset.stage === "runway" && $("view-studio").classList.contains("on") && !$("scrim").classList.contains("on")) setStage("work");
+});
 
 /* ---------- import CSV : glisser-déposer + progression ---------- */
 let csvFile = null;
@@ -1040,6 +1010,7 @@ function setSteps(status) {
 function showDraft(d, fresh = false) {
   const prevStatus = current && current.id === d.id ? current.status : null;
   current = d; editing = false; stopSkeleton();
+  setStage("work", d.prospect);
   $("rvEmpty").hidden = true; $("rvSkel").hidden = true; $("rvDraft").hidden = false;
   const q = d.quality || {}; const s = q.score ?? 0; const p = d.prospect || {};
   $("dStatus").hidden = false; $("dStatus").dataset.s = d.status; $("dStatus").textContent = STATUS[d.status] || d.status;
@@ -1119,7 +1090,7 @@ async function act(a) {
 $("approveBtn").onclick = () => act("approve");
 $("rejectBtn").onclick = () => act("reject");
 $("sendBtn").onclick = () => act("send");
-$("sentNew").onclick = () => { $("mail").hidden = false; resetForm(); clearDraft(); setPane("brief"); };
+$("sentNew").onclick = () => { $("mail").hidden = false; goRunway(true); };
 function celebrate() {
   const ring = document.querySelector(".ring");
   ring.animate([{transform: "scale(1)"}, {transform: "scale(1.12)"}, {transform: "scale(1)"}], {duration: 500, easing: "cubic-bezier(.34,1.56,.64,1)"});
@@ -1154,10 +1125,10 @@ function renderList() {
       <span class="stc"><span class="status-pill" data-s="${esc(d.status)}">${esc(STATUS[d.status] || d.status)}</span></span>
       <span class="sc"><svg class="mini-ring" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--bg-2)" stroke-width="3"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="40.8" stroke-dashoffset="${40.8 * (1 - (s || 0) / 100)}" transform="rotate(-90 8 8)" stroke-linecap="round"/></svg>${s ?? "?"}</span>
       <time>${esc(ago(d.updated_at || d.created_at))}</time></button>`; }).join("")}</div>`;
-  $("listBox").querySelectorAll(".li[data-id]").forEach(b => b.onclick = () => { const d = draftsCache.find(x => x.id === b.dataset.id); location.hash = "#studio"; showDraft(d, true); if (isMid() && !isMobile()) setPane("copilot"); });
+  $("listBox").querySelectorAll(".li[data-id]").forEach(b => b.onclick = () => { const d = draftsCache.find(x => x.id === b.dataset.id); location.hash = "#studio"; briefText = ""; setPane("review"); showDraft(d, true); });
 }
 function updateBadge(list) {
-  const apply = (n) => { $("navCount").textContent = n || ""; $("tabCount").textContent = n || ""; };
+  const apply = (n) => { $("navCount").textContent = n || ""; $("tabCount").textContent = n || ""; runway.setWaiting(n); };
   if (list && !filter) { apply(list.filter(d => d.status === "pending_review").length); return; }
   api("/api/drafts?status=pending_review").then(l => apply(l.length)).catch(() => {});
 }
@@ -1219,7 +1190,7 @@ async function loadDash() {
       </div>
       <div class="sys"><div><b>${health?.kb_chunks ?? "—"}</b><small>extraits indexés</small></div><div><b>${m.regenerations}</b><small>régénérations</small></div><div><b>${m.errors}</b><small>erreurs</small></div></div></div>`;
   $("dash").querySelectorAll("[data-qa]").forEach(b => b.onclick = () => {
-    const a = b.dataset.qa; if (a === "new") { location.hash = "#studio"; resetForm(); clearDraft(); setPane("brief"); }
+    const a = b.dataset.qa; if (a === "new") goRunway(true);
     if (a === "review") { location.hash = "#inbox"; setTimeout(() => document.querySelector('#filters [data-f="pending_review"]').click(), 50); }
     if (a === "kb") openPalette("? ");
   });
@@ -1233,8 +1204,8 @@ const ACTIONS = [
   {g: "Aller à", t: "Studio", s: "Rédiger et relire", i: "pen", run: () => location.hash = "#studio"},
   {g: "Aller à", t: "Brouillons", s: "Tous les emails rédigés", i: "inbox", run: () => location.hash = "#inbox"},
   {g: "Aller à", t: "Tableau de bord", s: "Activité et qualité", i: "chart", run: () => location.hash = "#dash"},
-  {g: "Actions", t: "Nouveau prospect", s: "Fiche vide", i: "plus", run: () => { location.hash = "#studio"; resetForm(); clearDraft(); setPane("brief"); }},
-  {g: "Actions", t: "Importer un fichier CSV", s: "Jusqu'à 20 prospects", i: "upload", run: () => { location.hash = "#studio"; setPane("brief"); setTimeout(() => $("csv").click(), 80); }},
+  {g: "Actions", t: "Nouveau prospect", s: "Décrire un prospect en une phrase", i: "plus", run: () => goRunway(true)},
+  {g: "Actions", t: "Importer un fichier CSV", s: "Jusqu'à 20 prospects", i: "upload", run: () => { location.hash = "#studio"; setStage("runway"); setTimeout(() => $("csv").click(), 80); }},
   {g: "Actions", t: "Changer de thème", s: "Clair ou sombre", i: "moon", run: toggleTheme},
   {g: "Actions", t: "Signaler un problème", s: "Bug, réponse incorrecte, suggestion", i: "flag", run: () => setTimeout(openFeedback, 30)},
 ];
@@ -1287,12 +1258,13 @@ $("fbBtn").onclick = openFeedback;
    Démarrage
    ========================================================================= */
 (async () => {
-  applyThemeIcon(); updateSegForLayout(); renderSuggestions(); route();
+  applyThemeIcon(); renderSuggestions(); route();
   try { const h = await api("/api/health"); const ok = h.llm.ok;
     $("hDot").dataset.s = ok ? "ok" : "bad";
     $("hTxt").textContent = ok ? `Modèle prêt · ${h.kb_chunks ?? 0} extraits` : "Modèle indisponible";
-  } catch { $("hDot").dataset.s = "bad"; $("hTxt").textContent = "Serveur injoignable"; }
-  addMsg("Bonjour ! Je rédige des emails de prospection à partir de la base NovaFlow : offres, prix, références clients. Remplissez la fiche, ou demandez-moi directement. Aucun email ne part sans votre validation.");
+    runway.setKnowledge(h.kb_chunks, ok);
+  } catch { $("hDot").dataset.s = "bad"; $("hTxt").textContent = "Serveur injoignable"; runway.setKnowledge(null, false); }
+  addMsg("Bonjour ! Je rédige des emails de prospection à partir de la base NovaFlow : offres, prix, références clients. Décrivez un prospect en une phrase, ou demandez-moi directement. Aucun email ne part sans votre validation.");
   updateBadge();
 })();
 }

@@ -1,5 +1,19 @@
 # Journal des évolutions
 
+## Interface — Écran d'ouverture « Runway » (19/12/2026)
+Première étape de la vision produit : la fiche prospect à 10 champs est remplacée par une seule phrase.
+- L'utilisateur écrit librement (« Karim Bennani, DAF chez Atlas Transports à Casablanca, retards de paiement ») ou
+  colle un profil LinkedIn. Pendant la frappe, MailPilot surligne ce qu'il a compris et l'affiche sous la phrase :
+  prénom et nom, poste, entreprise, secteur, ville, email, besoin, contexte, langue.
+- Seuls les champs obligatoires manquants (prénom, poste, entreprise) sont demandés, sur place. Chaque information
+  se corrige d'un clic ; une entreprise déduite d'un email professionnel est signalée comme « déduite ».
+- L'objet envoyé à `POST /api/generate` est identique à celui de l'ancienne fiche : aucun changement backend.
+- Après l'envoi, le Studio passe en espace de travail (copilote + relecture) avec le prospect en titre.
+  « Modifier la demande » rouvre la phrase ; Échap revient au brouillon.
+- Import CSV conservé : glisser le fichier n'importe où sur l'écran d'ouverture, ou lien « Importer un fichier CSV ».
+- Code : `static/runway.js` (analyse pure + composant), `static/runway.css` ; analyse couverte par 12 tests
+  (`node --test tests/js/*.test.js`), ajoutés à la CI.
+
 ## v1.8 — Chiffre inventé non détecté (trouvé par l'évaluation humaine, 18/12/2026)
 L'évaluation humaine à l'aveugle (8 emails du passage Ollama de 14h37) a relevé dans G5 (cabinet comptable)
 « Nos clients ont déjà vu leur productivité augmenter de 30% », un chiffre absent de la base. Le contrôle qualité
