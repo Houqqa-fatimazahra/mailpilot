@@ -3,6 +3,8 @@
 ## Interface v4.2 — Couleurs « Bleu nuit » et accueil neutre (19/12/2026)
 - Couleurs : ciel bleu nuit, dégradé bleu → cyan électrique → turquoise (lumière des instruments d'un cockpit de nuit),
   à la place du violet, très répandu dans les produits d'IA. Changement limité aux jetons de couleur.
+- Mode sombre retravaillé : fond graphite presque noir et verre neutre ; le bleu est réservé aux actions et à l'IA
+  (moins de surfaces teintées, meilleur contraste des cartes).
 - Accueil neutre pour le binôme : « Bonsoir 👋 » par défaut ; chaque membre peut ajouter son prénom (avatar),
   enregistré dans son propre navigateur.
 

@@ -19,12 +19,12 @@
   --grad-ai:linear-gradient(110deg,#60A5FA,#38BDF8 45%,#5EEAD4);
   --ring:conic-gradient(from var(--spin),#3B82F6,#0EA5E9,#5EEAD4,#0EA5E9,#3B82F6);
 
-  /* graphite (thème par défaut) */
-  --bg:#050A16; --bg-2:rgba(255,255,255,.03);
-  --glass:rgba(13,20,38,.55); --glass-2:rgba(255,255,255,.035); --glass-3:rgba(255,255,255,.06); --glass-hi:rgba(255,255,255,.07);
-  --surface:rgba(23,23,27,.62); --surface-2:rgba(255,255,255,.04); --elev:rgba(24,24,28,.94);
-  --ink:#FAFAFA; --ink-2:#D4D4D8; --muted:#A1A1AA; --faint:#5C5C66;
-  --line:rgba(255,255,255,.06); --line-2:rgba(255,255,255,.11);
+  /* nuit (thème par défaut) : fond graphite presque noir, verre neutre ; la couleur est réservée à l'action et à l'IA */
+  --bg:#07080C; --bg-2:rgba(255,255,255,.03);
+  --glass:rgba(255,255,255,.035); --glass-2:rgba(255,255,255,.035); --glass-3:rgba(255,255,255,.065); --glass-hi:rgba(255,255,255,.08);
+  --surface:rgba(255,255,255,.035); --surface-2:rgba(255,255,255,.04); --elev:rgba(18,20,27,.97);
+  --ink:#F7F8FA; --ink-2:#D1D5DB; --muted:#9CA3AF; --faint:#5B616E;
+  --line:rgba(255,255,255,.075); --line-2:rgba(255,255,255,.12);
   --pine:#0EA5E9; --pine-2:#2563EB; --pine-ink:#FFFFFF; --pine-soft:rgba(14,165,233,.14); --pine-glow:rgba(14,165,233,.38);
   --saffron:#FBBF24; --saffron-soft:rgba(251,191,36,.12); --saffron-ink:#FCD34D;
   --ok:#34D399; --ok-soft:rgba(52,211,153,.12); --bad:#F87171; --bad-soft:rgba(248,113,113,.12);
@@ -59,11 +59,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 var(--font)
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden;font-feature-settings:"ss01","cv11"}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(42% 55% at 78% 8%,rgba(37,99,235,.34),transparent 70%),
-    radial-gradient(30% 40% at 96% 40%,rgba(34,211,238,.10),transparent 70%),
-    radial-gradient(45% 50% at 0% 100%,rgba(59,130,246,.16),transparent 70%),
-    radial-gradient(35% 35% at 55% 100%,rgba(34,211,238,.10),transparent 70%),
-    var(--bg)}
+    radial-gradient(38% 46% at 80% 4%,rgba(59,130,246,.20),transparent 70%),
+    radial-gradient(24% 30% at 96% 30%,rgba(34,211,238,.08),transparent 70%),
+    radial-gradient(40% 40% at 8% 105%,rgba(59,130,246,.07),transparent 70%),
+    linear-gradient(180deg,#0A0C12 0%,var(--bg) 40%)}
 :root[data-theme=light] body::before{opacity:.7}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
@@ -92,7 +91,7 @@ kbd{font:500 11px/1 var(--font);padding:3px 6px;border-radius:6px;background:var
 .app{display:grid;grid-template-columns:var(--side-w) 1fr;height:100dvh}
 :root{--side-w:248px}
 .side{display:flex;flex-direction:column;gap:4px;padding:22px 16px 16px;
-  background:linear-gradient(180deg,rgba(30,58,138,.22),rgba(15,23,42,.10) 60%,rgba(30,58,138,.16));
+  background:rgba(255,255,255,.018);
   box-shadow:inset -1px 0 0 var(--line);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}
 :root[data-theme=light] .side{background:linear-gradient(180deg,rgba(224,242,254,.9),rgba(255,255,255,.6))}
 .logo{display:flex;align-items:center;gap:12px;padding:4px 8px 30px}
@@ -114,7 +113,7 @@ kbd{font:500 11px/1 var(--font);padding:3px 6px;border-radius:6px;background:var
 .nav .count:empty{display:none}
 .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
 .side-card{padding:16px;border-radius:20px;background:var(--glass);box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 0 0 1px var(--line)}
-.kb-card{text-align:center;background:linear-gradient(180deg,rgba(37,99,235,.18),rgba(37,99,235,.04));box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 0 0 1px rgba(14,165,233,.25)}
+.kb-card{text-align:center;background:linear-gradient(180deg,rgba(59,130,246,.09),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 0 0 1px var(--line)}
 .kb-card .ic{width:38px;height:38px;margin:0 auto 8px;border-radius:12px;display:grid;place-items:center;background:rgba(14,165,233,.18);color:#BAE6FD}
 :root[data-theme=light] .kb-card .ic{color:var(--pine)}
 .kb-card b{display:block;font-size:15px;font-weight:620;letter-spacing:-.02em}
