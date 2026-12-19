@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agent, db, mailer
+from . import agent, analysis, db, mailer
 from .config import BASE_DIR, settings
 from .llm import LLMError, get_provider
 from .rag import get_kb, reset_kb
@@ -153,6 +153,15 @@ def draft(draft_id: str):
     if not d:
         raise HTTPException(404, "Brouillon introuvable.")
     return {**d, "history": db.draft_history(draft_id)}
+
+
+@app.get("/api/drafts/{draft_id}/analysis", dependencies=[Depends(guard)])
+def draft_analysis(draft_id: str):
+    """Mesures de relecture (lisibilité, personnalisation, CTA, spam…), calculées sans appel LLM."""
+    d = db.get_draft(draft_id)
+    if not d:
+        raise HTTPException(404, "Brouillon introuvable.")
+    return analysis.analyze(d)
 
 
 @app.patch("/api/drafts/{draft_id}", dependencies=[Depends(guard)])

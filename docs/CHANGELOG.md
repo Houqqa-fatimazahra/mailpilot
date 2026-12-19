@@ -1,5 +1,19 @@
 # Journal des évolutions
 
+## Interface v4 — Studio et relecture refaits (19/12/2026), étape 1/3 de la refonte
+Nouveau design system (`static/theme.css`) : graphite #09090B, verre fumé, indigo/violet pour l'action, cyan pour
+l'IA, émeraude et rouge pour les états. Remplace l'identité « Nightfall ».
+- Studio (`static/studio.css`) : grande zone de saisie, collage d'un profil LinkedIn (aucune connexion à LinkedIn),
+  import CSV, fiche prospect et référence client la plus proche trouvée dans la base (`/api/kb/search`).
+- Espace de travail en trois panneaux : copilote (réponses révélées mot à mot), email sur une surface de lecture
+  sombre, analyse (qualité, personnalisation, lisibilité, appel à l'action, risque spam, besoins, suggestions).
+  Une suggestion cliquée est envoyée au copilote comme consigne de modification.
+- Nouvelle route `GET /api/drafts/{id}/analysis` (`app/analysis.py`) : mesures déterministes sans appel au modèle
+  (Kandel & Moles pour la lisibilité en français, Flesch en anglais). Pas de « taux de réponse estimé » : aucune
+  donnée de réponses réelles n'existe pour le calculer. 8 tests (58 au total).
+- Rail de navigation flottant ; polices Geist et Newsreader seulement (Doto et Instrument Serif retirées).
+- Reste à refaire : brouillons et tableau de bord (étape 2), page Réglages (étape 3).
+
 ## Interface — Identité visuelle « Nightfall » (19/12/2026)
 Nouvelle identité, appliquée à toute l'application par les jetons du design system (aucun changement d'API).
 - Nuit par défaut (ciel profond, lumière d'horizon, grain léger) ; thème clair « Aube » disponible.

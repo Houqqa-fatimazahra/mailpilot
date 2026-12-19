@@ -278,13 +278,14 @@
   ];
 
   function mount(opts) {
-    const {esc, icon, avatar, onSubmit, onFile, onOpenQueue} = opts;
+    const {esc, icon, avatar, onSubmit, onFile, onOpenQueue, searchKb, onLinkedIn} = opts;
     const el = (id) => document.getElementById(id);
     const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const input = el("rwInput"), mirror = el("rwMirror"), heard = el("rwHeard"), go = el("rwGo"),
       hint = el("rwHint"), knows = el("rwKnows"), waiting = el("rwWaiting"), examples = el("rwExamples"),
-      field = el("rwField"), root = el("runway");
+      field = el("rwField"), root = el("runway"),
+      preview = el("rwPreview"), personCard = el("rwPerson"), insightCard = el("rwInsight");
 
     // Corrections de l'utilisateur : elles priment sur l'analyse (null = pas de correction).
     let overrides = {};
@@ -347,7 +348,52 @@
       go.classList.toggle("ready", !!text && !missing().length && !disabled);
       go.setAttribute("aria-disabled", String(!text || !!missing().length || disabled));
       const n = missing().length;
-      hint.textContent = !text ? "" : n ? `Il manque : ${missing().map(k => MISSING_LABEL[k]).join(", ")}. Entrée pour compléter.` : "Entrée pour rédiger · Maj + Entrée pour une nouvelle ligne";
+      hint.textContent = !text ? "" : n ? `Il manque : ${missing().map(k => MISSING_LABEL[k]).join(", ")}` : "Entrée pour rédiger";
+      renderPreview(f);
+    }
+
+    /* ---- aperçu : le prospect, et ce que la base NovaFlow apporte (recherche réelle dans la base) ---- */
+    let kbKey = "", kbTimer = null, kbSeq = 0, personKey = "";
+    function renderPreview(f) {
+      const ready = !!(f.first_name && (f.company || f.role));
+      preview.hidden = !ready;
+      if (!ready) { personKey = ""; kbKey = ""; insightCard.hidden = true; return; }
+      const sig = [f.first_name, f.last_name, f.role, f.company, f.city, f.sector].join("|");
+      if (sig !== personKey) {
+        personKey = sig;
+        const who = [f.first_name, f.last_name].filter(Boolean).join(" ");
+        const sub = [f.role, f.company].filter(Boolean).join(" · ");
+        const where = [f.sector, f.city].filter(Boolean).join(" · ");
+        personCard.innerHTML = `<h4>Prospect</h4><div class="rw-person">${avatar(f, "ini")}<div><b>${esc(who)}</b><small>${esc(sub)}</small>${where ? `<small>${esc(where)}</small>` : ""}</div></div>`;
+      }
+      const q = [f.sector, f.pain_points, f.role].filter(Boolean).join(" ").trim();
+      if (!searchKb || !q || q === kbKey) return;
+      kbKey = q; clearTimeout(kbTimer);
+      insightCard.hidden = false; insightCard.classList.add("loading");
+      if (!insightCard.innerHTML) insightCard.innerHTML = `<h4>${icon("book")}Dans votre base</h4><b>Recherche</b><p>Recherche d'une référence proche…</p>`;
+      kbTimer = setTimeout(() => {
+        const seq = ++kbSeq;
+        searchKb(q).then(hits => { if (seq === kbSeq) renderInsight(hits || []); }).catch(() => { if (seq === kbSeq) insightCard.hidden = true; });
+      }, 450);
+    }
+    function renderInsight(hits) {
+      insightCard.classList.remove("loading");
+      const ref = hits.find(h => /reference/i.test(h.source));
+      const sector = hits.find(h => /secteur/i.test(h.source));
+      if (!ref && !sector) { insightCard.hidden = true; return; }
+      const line = (h, label) => ((h.text.split("\n").find(l => l.toLowerCase().startsWith(label)) || "").split(":").slice(1).join(":").trim());
+      const nums = (t) => esc(t).replace(/(\d+(?:[.,]\d+)?\s?(?:%|jours?|h|heures?|fois)?)/g, '<span class="num">$1</span>');
+      const prod = sector ? (sector.text.match(/Produit conseillé\s*:\s*([^.\n]+)/i) || [])[1] : "";
+      let html = `<h4>${icon("book")}Référence la plus proche dans votre base</h4>`;
+      if (ref) {
+        const result = line(ref, "résultat") || line(ref, "result");
+        html += `<b>${esc(ref.section)}</b><p>${result ? nums(result) : esc(ref.text.slice(0, 160))}</p>`;
+      } else {
+        html += `<b>${esc(sector.section)}</b><p>${esc(line(sector, "enjeux") || sector.text.slice(0, 160))}</p>`;
+      }
+      if (prod) html += `<span class="prod">${icon("spark")}Produit conseillé : <em>${esc(prod.trim())}</em></span>`;
+      insightCard.innerHTML = html; insightCard.hidden = false;
+      insightCard.style.animation = "none"; void insightCard.offsetWidth; insightCard.style.animation = "";
     }
 
     function update() {
@@ -502,6 +548,7 @@
       const f = e.dataTransfer.files[0]; if (f) onFile(f);
     });
     waiting.addEventListener("click", (e) => { if (e.target.closest("a")) { e.preventDefault(); onOpenQueue(); } });
+    el("rwLinkedIn")?.addEventListener("click", () => onLinkedIn && onLinkedIn());
 
     update();
 
@@ -540,6 +587,8 @@
         waiting.innerHTML = n ? `<a href="#inbox"><b>${Number(n)}</b> email${n > 1 ? "s" : ""} attend${n > 1 ? "ent" : ""} votre relecture${icon("arrow")}</a>` : "";
         waiting.hidden = !n;
       },
+      /** Remplace la phrase (ex. profil LinkedIn collé) et relance l'analyse. */
+      setText(t) { stopTyping(); overrides = {}; input.value = String(t || ""); prevText = input.value.trim(); update(); input.focus(); },
       get text() { return input.value; },
     };
   }

@@ -6,336 +6,19 @@
 <title>MailPilot — Prospection NovaFlow</title>
 <meta name="description" content="MailPilot rédige des emails de prospection à partir de la base NovaFlow, les contrôle et attend votre validation avant tout envoi.">
 <link rel="preload" href="/static/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/static/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/theme.css?v=1">
 <script>
   // thème appliqué avant le premier rendu (pas de flash) : nuit par défaut, aube si choisie
   (function () { let t = null; try { t = localStorage.getItem("mp-theme"); } catch (e) {} document.documentElement.dataset.theme = t === "light" ? "light" : "dark"; })();
 </script>
 <style>
-/* =========================================================================
-   Identité visuelle — MailPilot « Nightfall »
-   MailPilot vole de nuit. Un ciel profond, une lumière qui monte de l'horizon,
-   du verre fumé qui flotte, et un seul objet clair : la lettre.
-   Le halo spectral (braise → rose → iris → glace) n'apparaît que là où l'IA
-   travaille : c'est la signature de MailPilot.
-   Les noms de jetons historiques (--pine, --saffron…) sont conservés pour que
-   tout le code existant hérite de la nouvelle identité.
-   ========================================================================= */
-@font-face{font-family:"Geist";src:url(/static/fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Instrument Serif";src:url(/static/fonts/instrument-serif.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Instrument Serif";src:url(/static/fonts/instrument-serif-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"Doto";src:url(/static/fonts/doto.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Newsreader";src:url(/static/fonts/newsreader.woff2) format("woff2");font-weight:200 800;font-display:swap}
-@property --halo-a{syntax:"<angle>";inherits:false;initial-value:0deg}
-
-:root{
-  --font:"Geist",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
-  --serif:"Newsreader",Georgia,"Times New Roman",serif;          /* la lettre */
-  --display:"Instrument Serif","Newsreader",Georgia,serif;        /* les grands moments */
-  --readout:"Doto","Geist",ui-monospace,monospace;               /* les chiffres de l'instrument */
-
-  /* le spectre du halo */
-  --ember:#FF8A4C; --rose:#FF4F8B; --iris:#8C6CFF; --ice:#4CC9FF;
-  --spectrum:conic-gradient(from var(--halo-a),var(--ember),var(--rose),var(--iris),var(--ice),var(--ember));
-  --spectrum-line:linear-gradient(90deg,var(--ember),var(--rose) 35%,var(--iris) 65%,var(--ice));
-
-  /* Nuit (thème par défaut) */
-  --bg:#07070B; --bg-2:rgba(255,255,255,.035); --surface:rgba(22,21,31,.62); --surface-2:rgba(255,255,255,.045);
-  --elev:rgba(24,23,34,.94); --glass:rgba(20,19,29,.55); --glass-hi:rgba(255,255,255,.07);
-  --ink:#F2F0FA; --ink-2:#C9C6D8; --muted:#8E8AA3; --faint:#5B5870;
-  --line:rgba(255,255,255,.075); --line-2:rgba(255,255,255,.13);
-  --pine:#F2F0FA; --pine-2:#FFFFFF; --pine-ink:#0A0A10; --pine-soft:rgba(255,255,255,.075); --pine-glow:rgba(140,108,255,.32);
-  --saffron:#FFB648; --saffron-soft:rgba(255,182,72,.12); --saffron-ink:#FFCB7A;
-  --ok:#5BE3B4; --ok-soft:rgba(91,227,180,.12); --bad:#FF6B6B; --bad-soft:rgba(255,107,107,.12);
-  --paper:#F7F5F0; --paper-ink:#1B1A22; --paper-line:#E6E2DA;
-  --shadow-1:0 1px 0 rgba(255,255,255,.04) inset,0 1px 2px rgba(0,0,0,.4);
-  --shadow-2:0 1px 0 rgba(255,255,255,.05) inset,0 18px 40px -18px rgba(0,0,0,.8);
-  --shadow-3:0 1px 0 rgba(255,255,255,.06) inset,0 40px 80px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.04);
-  --sky-1:rgba(140,108,255,.16); --sky-2:rgba(255,79,139,.09); --sky-3:rgba(76,201,255,.08);
-  --grain-o:.07;
-  --r-xs:8px; --r-sm:11px; --r-md:14px; --r-lg:22px; --r-xl:26px;
-  --ease:cubic-bezier(.2,.8,.2,1); --ease-spring:cubic-bezier(.34,1.56,.64,1);
-  --side:232px;
-  color-scheme:dark;
-}
-/* Aube (thème clair) : porcelaine froide, encre noire, même halo */
-:root[data-theme=light]{
-  --bg:#ECEBF2; --bg-2:rgba(20,18,40,.035); --surface:rgba(255,255,255,.62); --surface-2:rgba(255,255,255,.55);
-  --elev:rgba(255,255,255,.96); --glass:rgba(255,255,255,.55); --glass-hi:rgba(255,255,255,.9);
-  --ink:#0C0B14; --ink-2:#34313F; --muted:#6E6A80; --faint:#A3A0B3;
-  --line:rgba(20,18,40,.08); --line-2:rgba(20,18,40,.14);
-  --pine:#0C0B14; --pine-2:#24222F; --pine-ink:#FFFFFF; --pine-soft:rgba(20,18,40,.06); --pine-glow:rgba(140,108,255,.28);
-  --saffron:#C27A00; --saffron-soft:rgba(255,170,40,.16); --saffron-ink:#8A5600;
-  --ok:#0E9F70; --ok-soft:rgba(14,159,112,.12); --bad:#D63B3B; --bad-soft:rgba(214,59,59,.1);
-  --paper:#FFFFFF; --paper-ink:#1B1A22; --paper-line:#E9E6EF;
-  --shadow-1:0 1px 0 rgba(255,255,255,.8) inset,0 1px 2px rgba(20,18,40,.06);
-  --shadow-2:0 1px 0 rgba(255,255,255,.8) inset,0 16px 36px -18px rgba(30,20,70,.22);
-  --shadow-3:0 1px 0 rgba(255,255,255,.9) inset,0 36px 70px -30px rgba(30,20,70,.32),0 0 0 1px rgba(20,18,40,.05);
-  --sky-1:rgba(140,108,255,.14); --sky-2:rgba(255,79,139,.08); --sky-3:rgba(76,201,255,.1);
-  --grain-o:.045;
-  color-scheme:light;
-}
-
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden;font-feature-settings:"ss01","cv11"}
-button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;background:none;border:0;padding:0}
-:focus-visible{outline:2px solid var(--pine);outline-offset:2px;border-radius:6px}
-svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-::selection{background:var(--pine-glow)}
-
-/* =========================================================================
-   Matériaux et lumière
-   ========================================================================= */
-/* ciel : lumière d'horizon et légère aurore, fixe derrière l'interface */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:
-    radial-gradient(120% 70% at 50% 118%,var(--sky-1),transparent 60%),
-    radial-gradient(60% 45% at 85% 110%,var(--sky-2),transparent 70%),
-    radial-gradient(55% 40% at 12% 108%,var(--sky-3),transparent 70%),
-    radial-gradient(70% 50% at 100% -10%,color-mix(in srgb,var(--sky-1) 55%,transparent),transparent 70%),
-    var(--bg)}
-/* grain argentique, très léger, sur tout l'écran */
-body::after{content:"";position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:var(--grain-o);mix-blend-mode:overlay;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-
-/* verre fumé : panneaux, rail, barres flottantes */
-.glass{background:var(--glass);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);
-  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 0 0 1px var(--line),var(--shadow-2)}
-
-/* le halo : un anneau spectral net (::before) et sa lueur (::after).
-   États : data-halo="idle" | "listen" | "think". */
-.halo{position:relative}
-.halo::before,.halo::after{content:"";position:absolute;pointer-events:none;border-radius:inherit;background:var(--spectrum);transition:opacity .6s var(--ease)}
-.halo::before{inset:-1px;padding:1.2px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.35}
-.halo::after{inset:6px;z-index:-1;filter:blur(26px);opacity:0}
-.halo[data-halo=listen]::before{opacity:.85;animation:haloSpin 9s linear infinite}
-.halo[data-halo=listen]::after{opacity:.28;animation:haloSpin 9s linear infinite}
-.halo[data-halo=think]::before{opacity:1;animation:haloSpin 2.4s linear infinite}
-.halo[data-halo=think]::after{opacity:.6;inset:-4px;animation:haloSpin 2.4s linear infinite,haloBreath 2.4s ease-in-out infinite}
-@keyframes haloSpin{to{--halo-a:360deg}}
-@keyframes haloBreath{50%{opacity:.35}}
-
-/* lecture d'instrument : les chiffres produits par la machine */
-.readout{font-family:var(--readout);font-weight:650;letter-spacing:.02em;font-variant-numeric:tabular-nums}
-
-/* ---------- coque ---------- */
-.app{display:grid;grid-template-columns:var(--side) 1fr;gap:12px;height:100dvh;padding:12px 0 12px 12px}
-.side{display:flex;flex-direction:column;gap:6px;padding:16px 12px;border-radius:var(--r-xl);background:var(--glass);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 0 0 1px var(--line),var(--shadow-2)}
-.logo{display:flex;align-items:center;gap:10px;padding:6px 8px 18px}
-.logo b{font:400 22px/1 var(--display);letter-spacing:-.01em}
-.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:450;margin-top:3px}
-.mark{width:34px;height:34px;border-radius:11px;background:conic-gradient(from 210deg,var(--ember),var(--rose),var(--iris),var(--ice),var(--ember));display:grid;place-items:center;box-shadow:0 8px 22px -8px var(--iris),inset 0 1px 0 rgba(255,255,255,.35)}
-.mark svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.nav a{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:12px;color:var(--ink-2);text-decoration:none;font-weight:500;position:relative;transition:background .18s var(--ease),color .18s}
-.nav a:hover{background:var(--bg-2);color:var(--ink)}
-.nav a[aria-current=page]{background:var(--pine-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.nav a[aria-current=page]::before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(var(--ember),var(--rose),var(--iris),var(--ice))}
-.nav a[aria-current=page] svg{color:var(--ink)}
-.nav .count{margin-left:auto;font:700 12px/1 var(--readout);min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:var(--saffron-soft);color:var(--saffron-ink)}
-.nav .count:empty{display:none}
-.side-sep{height:1px;background:var(--line);margin:10px 6px}
-.cmdk-btn{white-space:nowrap;display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;color:var(--muted);background:var(--surface-2);transition:border-color .18s,color .18s;width:100%;text-align:left}
-.cmdk-btn:hover{border-color:var(--line-2);color:var(--ink)}
-kbd{font:500 11px/1 var(--font);padding:3px 6px;border-radius:5px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--muted);margin-left:auto}
-.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
-.health{display:flex;align-items:center;gap:9px;padding:10px;border-radius:var(--r-sm);font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none;position:relative}
-.dot[data-s=ok]{background:var(--ok)} .dot[data-s=ok]::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--ok);opacity:0;animation:ping 2.4s var(--ease) infinite}
-.dot[data-s=bad]{background:var(--bad)}
-@keyframes ping{0%{transform:scale(.6);opacity:.6}80%,100%{transform:scale(1.4);opacity:0}}
-.side-row{display:flex;gap:6px}
-.icon-btn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:var(--r-sm);color:var(--muted);transition:background .18s,color .18s,transform .12s}
-.icon-btn:hover{background:var(--bg-2);color:var(--ink)} .icon-btn:active{transform:scale(.94)}
-.side-row .ghost{flex:1;justify-content:flex-start}
-
-.main{overflow:hidden;display:flex;flex-direction:column;background:transparent}
-.view{flex:1;min-height:0;display:none;animation:viewIn .35s var(--ease)}
-.view.on{display:flex;flex-direction:column}
-@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.topbar{display:flex;align-items:center;gap:14px;padding:14px 26px 14px 14px}
-.topbar h1{margin:0;font:400 34px/1.05 var(--display);letter-spacing:-.015em}
-.topbar p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
-.topbar .grow{flex:1}
-
-/* ---------- boutons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 15px;border-radius:12px;font-weight:550;font-size:14px;white-space:nowrap;transition:transform .12s var(--ease),background .18s,box-shadow .18s,border-color .18s,color .18s,opacity .18s;user-select:none}
-.btn:active:not(:disabled){transform:scale(.97)}
-.btn:disabled{opacity:.42;cursor:not-allowed}
-.btn.primary{background:var(--pine);color:var(--pine-ink);border-radius:999px;padding:0 18px;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 8px 24px -10px var(--pine-glow)}
-.btn.primary:hover:not(:disabled){background:var(--pine-2);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 0 0 4px var(--pine-glow),0 14px 34px -10px var(--iris)}
-.btn.ghost{color:var(--ink-2)} .btn.ghost:hover:not(:disabled){background:var(--bg-2);color:var(--ink)}
-.btn.line{border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);border-radius:999px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.btn.line:hover:not(:disabled){border-color:var(--faint)}
-.btn.danger{color:var(--bad)} .btn.danger:hover:not(:disabled){background:var(--bad-soft)}
-.btn.ok{background:var(--ok);color:#fff}
-.btn.lg{height:44px;padding:0 20px;font-size:15px;border-radius:10px}
-.btn.wide{width:100%}
-.btn .k{font-size:11px;opacity:.7;font-weight:500;margin-left:4px}
-
-/* ---------- STUDIO ---------- */
-.studio{flex:1;min-height:0;display:grid;grid-template-columns:minmax(340px,.85fr) minmax(460px,1.3fr);gap:12px;padding:0 12px 0 0}
-.pane{background:var(--glass);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);border-radius:var(--r-xl);box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 0 0 1px var(--line),var(--shadow-2);display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.pane-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
-.pane-head h2{margin:0;font-size:14px;font-weight:560;letter-spacing:-.005em;color:var(--ink-2)}
-.pane-head .sub{color:var(--muted);font-size:12.5px;margin-left:auto}
-.pane-body{flex:1;overflow:auto;padding:18px}
-.seg-panes{display:none}
-
-/* -- fichier CSV (Runway) -- */
-.file-card{display:none;margin-top:10px;padding:12px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface-2);text-align:left}
-.file-card.on{display:block;animation:pop .3s var(--ease)}
-.file-card .row{display:flex;align-items:center;gap:10px}
-.file-card .meta{flex:1;font-size:13px}.file-card .meta b{display:block;font-weight:550;color:var(--ink)}
-.progress{height:4px;border-radius:4px;background:var(--bg-2);overflow:hidden;margin-top:10px;display:none}
-.progress.on{display:block}
-.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pine),var(--saffron));border-radius:4px;transition:width .4s var(--ease)}
+/* Écrans pas encore refaits (brouillons, tableau de bord, surcouches).
+   Le design system est dans static/theme.css, le Studio dans static/studio.css. */
 @keyframes pop{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
-
-/* -- copilote -- */
-#msgs{flex:1;overflow:auto;padding:20px 18px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
-.m{display:flex;gap:10px;max-width:92%;animation:msgIn .32s var(--ease)}
-@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.m .av{width:28px;height:28px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:12px;font-weight:650}
-.m.bot .av{background:conic-gradient(from 210deg,var(--ember),var(--rose),var(--iris),var(--ice),var(--ember));box-shadow:0 6px 16px -8px var(--iris)}
-.m.bot .av svg{width:15px;height:15px;stroke:#fff}
-.m .bubble{padding:10px 14px;border-radius:14px;white-space:pre-wrap;line-height:1.55;font-size:14.5px}
-.m.bot .bubble{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);border:0;border-top-left-radius:5px;color:var(--ink)}
-.m.user{align-self:flex-end;flex-direction:row-reverse}
-.m.user .bubble{background:var(--pine);color:var(--pine-ink);border-top-right-radius:5px}
-.m.err .bubble{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
-.m .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;padding:3px 8px;border-radius:6px;background:var(--bg-2);color:var(--muted)}
-.tag svg{width:12px;height:12px}
-.m.user .tag{background:rgba(255,255,255,.14);color:inherit}
-.thinking .bubble{display:flex;align-items:center;gap:10px;color:var(--muted)}
-.dots{display:inline-flex;gap:4px}
-.dots i{width:6px;height:6px;border-radius:50%;background:var(--pine);animation:bounce 1.2s infinite ease-in-out}
-.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
-@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
-.suggest{display:flex;gap:6px;overflow-x:auto;padding:0 18px 10px;scrollbar-width:none}
-.suggest::-webkit-scrollbar{display:none}
-.sugg{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-size:12.5px;color:var(--ink-2);transition:all .18s var(--ease)}
-.sugg:hover:not(:disabled){border-color:var(--pine);color:var(--ink);transform:translateY(-1px)}
-.sugg:disabled{opacity:.4;cursor:not-allowed}
-.sugg svg{width:13px;height:13px;color:var(--pine)}
-.composer{margin:0 14px 14px;border:1px solid var(--line-2);border-radius:14px;background:var(--surface-2);display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 14px;transition:border-color .18s,box-shadow .18s}
-.composer:focus-within{border-color:var(--pine);box-shadow:0 0 0 4px var(--pine-glow);background:var(--surface)}
-.composer textarea{flex:1;border:0;background:transparent;resize:none;outline:0;font-size:14.5px;line-height:1.5;max-height:140px;padding:6px 0}
-.send{width:36px;height:36px;border-radius:10px;background:var(--pine);color:var(--pine-ink);display:grid;place-items:center;transition:transform .12s,opacity .18s,background .18s}
-.send:hover{background:var(--pine-2)} .send:active{transform:scale(.92)} .send:disabled{opacity:.35}
-.send svg{stroke:var(--pine-ink)}
-
-/* -- relecture -- */
-.review{position:relative}
-.review .pane-body{padding:0;display:flex;flex-direction:column;background:var(--bg-2)}
-.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 28px;gap:6px}
-.empty h3{margin:14px 0 2px;font-size:17px;font-weight:600;letter-spacing:-.015em}
-.empty p{margin:0;color:var(--muted);max-width:340px}
 .illu{width:148px;height:112px}
 .illu .float{animation:floaty 5s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.starter b{display:block;font-weight:550;font-size:13.5px}
-.starter small{color:var(--muted);font-size:12px}
-.starter svg{margin-left:auto;color:var(--faint)}
-
-#rvDraft{display:flex;flex-direction:column;flex:1;min-height:0}
-.rv-top{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:transparent}
-.steps{display:flex;align-items:center;gap:0;flex:1}
-.step{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:550;color:var(--faint);white-space:nowrap}
-.step .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line-2);font-size:11px;transition:all .35s var(--ease);background:var(--surface)}
-.step .n svg{width:12px;height:12px;stroke-width:2.6;display:none}
-.bar{flex:1;height:2px;min-width:14px;margin:0 8px;background:var(--line-2);border-radius:2px;position:relative;overflow:hidden}
-.bar::after{content:"";position:absolute;inset:0;background:var(--pine);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
-.step.cur{color:var(--ink)} .step.cur .n{border-color:var(--saffron);background:var(--saffron);color:#14100A;box-shadow:0 0 0 4px var(--saffron-soft)}
-.step.done{color:var(--ink-2)} .step.done .n{border-color:var(--pine);background:var(--pine);color:var(--pine-ink)}
-.step.done .n span{display:none} .step.done .n svg{display:block;stroke:var(--pine-ink)}
-.bar.done::after{transform:scaleX(1)}
-.status-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
-.status-pill[data-s=pending_review]{background:var(--saffron-soft);color:var(--saffron-ink)}
-.status-pill[data-s=approved]{background:var(--ok-soft);color:var(--ok)}
-.status-pill[data-s=sent]{background:var(--pine-soft);color:var(--pine)}
-.status-pill[data-s=rejected]{background:var(--bad-soft);color:var(--bad)}
-.status-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-
-.rv-scroll{flex:1;overflow:auto;padding:22px 22px 120px}
-.qc{display:flex;gap:16px;align-items:center;padding:14px 16px;border-radius:var(--r-lg);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:16px}
-.ring{width:56px;height:56px;flex:none;position:relative}
-.ring svg{width:56px;height:56px;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:5}
-.ring .track{stroke:var(--bg-2)}
-.ring .val{stroke:var(--ok);stroke-linecap:round;transition:stroke-dashoffset 1s var(--ease),stroke .3s}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font:750 17px/1 var(--readout);font-variant-numeric:tabular-nums}
-.qc-txt{flex:1}
-.qc-txt b{display:block;font-weight:600;font-size:14px}
-.qc-txt span{color:var(--muted);font-size:12.5px}
-.issues{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
-.issues li{display:flex;gap:8px;font-size:12.5px;color:var(--saffron-ink);background:var(--saffron-soft);padding:7px 10px;border-radius:8px;line-height:1.4}
-.issues li svg{width:14px;height:14px;margin-top:2px;color:var(--saffron)}
-
-/* le client mail */
-.mail{background:var(--paper);color:var(--paper-ink);border-radius:var(--r-lg);box-shadow:0 50px 90px -40px rgba(0,0,0,.85),0 0 60px -30px var(--pine-glow);position:relative;overflow:hidden;transition:transform .5s var(--ease),opacity .5s var(--ease),box-shadow .3s;border:1px solid var(--paper-line)}
-.mail-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--paper-line);background:color-mix(in srgb,var(--paper) 94%,#1B1A22 6%)}
-.mail-bar .btn{height:32px;padding:0 11px;font-size:13px;color:#34423F}
-.mail-bar .btn:hover{background:rgba(27,26,34,.08)}
-.mail-bar .sp{flex:1}
-.mail-bar .ver{font-size:12px;color:#6B7774}
-.mail-head{padding:22px 28px 16px}
-.mail-subject{font:600 22px/1.25 var(--font);letter-spacing:-.02em;margin:0 0 16px;color:#121C1A}
-.mail-subject[contenteditable=true],.mail-body[contenteditable=true]{outline:0;border-radius:6px;box-shadow:0 0 0 2px rgba(27,26,34,.25);background:rgba(27,26,34,.03)}
-.who{display:flex;align-items:center;gap:12px}
-.who .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:13.5px;color:#fff;background:conic-gradient(from 210deg,var(--ember),var(--rose),var(--iris),var(--ice),var(--ember));flex:none}
-.who .l{flex:1;font-size:13px;line-height:1.4;color:#6B7774}
-.who .l b{color:#121C1A;font-weight:600;font-size:14px}
-.who .l span{display:block}
-.who time{font-size:12px;color:#9AA5A2}
-.mail-body{padding:6px 28px 30px;font:400 17.5px/1.72 var(--serif);color:#1D2522;font-variant-numeric:lining-nums;white-space:pre-wrap;min-height:260px}
-.mail-body p{margin:0 0 1em}
-.mail-foot{display:flex;flex-wrap:wrap;gap:6px;padding:14px 28px 20px;border-top:1px dashed var(--paper-line)}
-.mail-foot .tag{background:rgba(27,26,34,.07);color:#34423F}
-.stamp{position:absolute;right:28px;bottom:66px;padding:8px 16px;border:3px solid var(--ok);color:var(--ok);border-radius:10px;font:700 18px/1 var(--font);letter-spacing:.06em;transform:rotate(-12deg) scale(2.2);opacity:0;pointer-events:none;mix-blend-mode:multiply}
-.stamp.on{animation:stamp .55s var(--ease-spring) forwards}
-.stamp.sent{border-color:#1B1A22;color:#1B1A22}
-@keyframes stamp{0%{opacity:0;transform:rotate(-12deg) scale(2.2)}60%{opacity:.95;transform:rotate(-12deg) scale(.94)}100%{opacity:.88;transform:rotate(-12deg) scale(1)}}
-.mail.rejected{opacity:.6;filter:grayscale(.6)}
-.mail.flyaway{animation:fly .9s var(--ease) forwards}
-@keyframes fly{0%{transform:none}35%{transform:translateY(8px) scale(.98)}100%{transform:translateY(-60px) scale(.94) rotate(-1deg);opacity:0}}
-.sent-card{display:none;text-align:center;padding:40px 20px;animation:pop .5s var(--ease)}
-.sent-card.on{display:block}
-.sent-card .badge{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:var(--pine-soft);color:var(--pine)}
-.sent-card .badge svg{width:30px;height:30px}
-.sent-card h3{margin:0 0 4px;font-size:18px;font-weight:600}
-.sent-card p{margin:0 0 16px;color:var(--muted)}
-
-.history{margin-top:18px}
-.history summary{cursor:pointer;font-size:13px;font-weight:550;color:var(--ink-2);display:flex;align-items:center;gap:8px;list-style:none}
-.history summary::-webkit-details-marker{display:none}
-.tl{list-style:none;margin:12px 0 0;padding:0 0 0 6px}
-.tl li{position:relative;padding:0 0 14px 22px;font-size:13px;color:var(--ink-2)}
-.tl li::before{content:"";position:absolute;left:0;top:5px;width:9px;height:9px;border-radius:50%;background:var(--surface);border:2px solid var(--pine)}
-.tl li::after{content:"";position:absolute;left:4.5px;top:16px;bottom:0;width:1.5px;background:var(--line-2)}
-.tl li:last-child::after{display:none}
-.tl time{display:block;font-size:12px;color:var(--muted)}
-
-.actionbar{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:8px;align-items:center;padding:10px;border-radius:999px;background:var(--elev);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--line);box-shadow:var(--shadow-3);transform:translateY(140%);transition:transform .45s var(--ease)}
-.actionbar.on{transform:none}
-.actionbar .sp{flex:1}
-.actionbar .hint{font-size:12.5px;color:var(--muted);padding-left:6px}
-
-.skel{padding:22px}
-.skel .mail{padding:28px;overflow:visible}
-.sk{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--paper-line) 0%,color-mix(in srgb,var(--paper-line) 40%,#fff) 50%,var(--paper-line) 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite;margin-bottom:12px}
-@keyframes shimmer{to{background-position:-200% 0}}
-.phases{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
-.phases li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--faint);transition:color .3s}
-.phases li .pi{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;flex:none}
-.phases li.now{color:var(--ink)} .phases li.now .pi{border-color:var(--pine);border-top-color:transparent;animation:spin .8s linear infinite}
-.phases li.ok{color:var(--ink-2)} .phases li.ok .pi{background:var(--pine);border-color:var(--pine)}
-.phases li.ok .pi::after{content:"";width:8px;height:4px;border:2px solid var(--pine-ink);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
-@keyframes spin{to{transform:rotate(360deg)}}
+.mini-ring{width:16px;height:16px}
 
 /* ---------- BOÎTE D'ENVOI ---------- */
 .wrap{flex:1;overflow:auto;padding:0 12px 12px 14px}
@@ -354,7 +37,6 @@ kbd{font:500 11px/1 var(--font);padding:3px 6px;border-radius:5px;border:1px sol
 .li .subj{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
 .li .subj span{color:var(--muted)}
 .li .sc{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2);display:flex;align-items:center;gap:6px}
-.mini-ring{width:16px;height:16px}
 .li time{font-size:12.5px;color:var(--muted);text-align:right}
 
 /* ---------- TABLEAU DE BORD ---------- */
@@ -364,7 +46,7 @@ kbd{font:500 11px/1 var(--font);padding:3px 6px;border-radius:5px;border:1px sol
 .w h3{margin:0;font-size:13px;font-weight:550;color:var(--muted);display:flex;align-items:center;gap:7px}
 .w h3 svg{width:15px;height:15px}
 .kpi{grid-column:span 3}
-.kpi .big{font:700 44px/1 var(--readout);letter-spacing:.01em;margin:14px 0 6px;font-variant-numeric:tabular-nums}
+.kpi .big{font:700 44px/1 var(--font);letter-spacing:.01em;margin:14px 0 6px;font-variant-numeric:tabular-nums}
 .kpi .big small{font:500 15px var(--font);color:var(--muted);margin-left:4px;letter-spacing:0}
 .kpi .foot{font-size:12.5px;color:var(--muted)}
 .spark{position:absolute;right:14px;bottom:14px;width:96px;height:36px;opacity:.95}
@@ -389,7 +71,7 @@ kbd{font:500 11px/1 var(--font);padding:3px 6px;border-radius:5px;border:1px sol
 .donut svg{width:132px;height:132px;transform:rotate(-90deg);flex:none}
 .donut circle{fill:none;stroke-width:16;transition:stroke-dasharray 1s var(--ease)}
 .donut .c{position:relative}
-.donut .c b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:700 30px/1 var(--readout);letter-spacing:.01em}
+.donut .c b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:700 30px/1 var(--font);letter-spacing:.01em}
 .donut .c b small{display:block;font:500 11.5px var(--font);color:var(--muted);letter-spacing:0;margin-top:5px}
 .dl{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:13px;flex:1}
 .dl li{display:flex;align-items:center;gap:8px}
@@ -412,7 +94,7 @@ kbd{font:500 11px/1 var(--font);padding:3px 6px;border-radius:5px;border:1px sol
 .qa kbd{margin-left:auto}
 .sys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 .sys div{padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
-.sys b{display:block;font:700 22px/1.1 var(--readout);font-variant-numeric:tabular-nums}
+.sys b{display:block;font:700 22px/1.1 var(--font);font-variant-numeric:tabular-nums}
 .sys small{color:var(--muted);font-size:11.5px}
 
 /* ---------- surcouches ---------- */
@@ -460,31 +142,13 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
 
 /* ---------- adaptatif ---------- */
 @media (max-width:1380px){
-  .studio{grid-template-columns:minmax(300px,.85fr) minmax(420px,1.25fr)}
 }
 @media (max-width:1100px){
-  :root{--side:72px}
-  .logo b,.logo small,.nav a span.t,.cmdk-btn span,.cmdk-btn kbd,#hTxt,.side-row .ghost span{display:none}
-  .nav a{justify-content:center}.nav .count{position:absolute;top:2px;right:2px;min-width:16px;height:16px;font-size:10px;padding:0 4px}
-  .logo{justify-content:center;padding-bottom:14px}.cmdk-btn{justify-content:center}.health{justify-content:center}
-  .side-row{flex-direction:column}.side-row .ghost{justify-content:center}
   .kpi{grid-column:span 6}.chart-w,.donut-w,.feed-w,.quick-w{grid-column:span 12}
 }
 @media (max-width:860px){
-  body{overflow:auto}
-  .app{grid-template-columns:1fr;height:auto;min-height:100dvh;padding:0 0 calc(64px + env(safe-area-inset-bottom));gap:0}
-  .side{display:none}
-  .main{overflow:visible}
   .topbar{padding:16px 16px 12px}
   .topbar p{display:none}
-  #newBtn{width:40px;padding:0;font-size:0;gap:0}#newBtn svg{width:18px;height:18px}
-  .studio{grid-template-columns:1fr;padding:0 10px 10px}
-  .topbar h1{font-size:28px}
-  .studio #copilotPane,.studio #reviewPane{display:none}
-  .studio[data-m=copilot] #copilotPane,.studio[data-m=review] #reviewPane{display:flex}
-  .pane{min-height:calc(100dvh - 200px)}
-  .seg-panes{display:flex;padding:0 10px 10px}
-  .seg-panes .seg{width:100%} .seg-panes .seg button{flex:1}
   .wrap{padding:0 12px 20px}
   .li{grid-template-columns:36px 1fr auto;row-gap:2px}
   .li .subj{grid-column:2/4;grid-row:2;font-size:13px}
@@ -492,9 +156,6 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
   .li time{grid-column:3;grid-row:1}
   .kpi{grid-column:span 6}
   .kpi .big{font-size:26px}.spark{width:70px}
-  .mail-head{padding:18px 18px 12px}.mail-body{padding:4px 18px 24px;font-size:16.5px}.mail-foot{padding:12px 18px 16px}
-  .rv-scroll{padding:14px 12px 120px}
-  .steps .step b{display:none}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
   .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;font-size:11px;font-weight:550;color:var(--muted);text-decoration:none;border-radius:10px;position:relative}
   .tabbar a[aria-current=page]{color:var(--pine)}
@@ -505,10 +166,11 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
-<link rel="stylesheet" href="/static/runway.css?v=3">
+<link rel="stylesheet" href="/static/studio.css?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset=".55" stop-color="#8B5CF6"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
   <linearGradient id="gPine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C6CFF"/><stop offset="1" stop-color="#8C6CFF" stop-opacity="0"/></linearGradient>
 </defs></svg>
 
@@ -519,18 +181,18 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
       <div class="mark"><svg viewBox="0 0 24 24"><path d="M3 11.5 21 3l-6.5 18-3.2-7.3L3 11.5Z"/><path d="m11.3 13.7 3.9-3.9"/></svg></div>
       <div><b>MailPilot</b><small>NovaFlow Technologies</small></div>
     </div>
-    <button class="cmdk-btn" id="openPalette" type="button"><svg class="i"><use href="#i-search"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd></button>
+    <button class="cmdk-btn" id="openPalette" type="button" data-tip="Rechercher · Ctrl K" aria-label="Rechercher"><svg class="i"><use href="#i-search"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd></button>
     <div class="side-sep"></div>
     <nav class="nav">
-      <a href="#studio" data-view="studio"><svg class="i"><use href="#i-pen"/></svg><span class="t">Studio</span></a>
-      <a href="#inbox" data-view="inbox"><svg class="i"><use href="#i-inbox"/></svg><span class="t">Brouillons</span><span class="count" id="navCount"></span></a>
-      <a href="#dash" data-view="dash"><svg class="i"><use href="#i-chart"/></svg><span class="t">Tableau de bord</span></a>
+      <a href="#studio" data-view="studio" data-tip="Studio" aria-label="Studio"><svg class="i"><use href="#i-spark"/></svg><span class="t">Studio</span></a>
+      <a href="#inbox" data-view="inbox" data-tip="Brouillons" aria-label="Brouillons"><svg class="i"><use href="#i-inbox"/></svg><span class="t">Brouillons</span><span class="count" id="navCount"></span></a>
+      <a href="#dash" data-view="dash" data-tip="Tableau de bord" aria-label="Tableau de bord"><svg class="i"><use href="#i-chart"/></svg><span class="t">Tableau de bord</span></a>
     </nav>
     <div class="side-foot">
-      <div class="health" title="État du modèle et de la base"><span class="dot" id="hDot"></span><span id="hTxt">Connexion…</span></div>
+      <div class="health" id="health" data-tip="Connexion…"><span class="dot" id="hDot"></span><span id="hTxt">Connexion…</span></div>
       <div class="side-row">
-        <button class="btn ghost" type="button" id="fbBtn"><svg class="i"><use href="#i-flag"/></svg><span>Signaler</span></button>
-        <button class="icon-btn" type="button" id="themeBtn" aria-label="Changer de thème"><svg class="i"><use href="#i-moon"/></svg></button>
+        <button class="btn ghost" type="button" id="fbBtn" data-tip="Signaler un problème" aria-label="Signaler un problème"><svg class="i"><use href="#i-flag"/></svg><span>Signaler</span></button>
+        <button class="icon-btn" type="button" id="themeBtn" aria-label="Changer de thème" data-tip="Clair ou sombre"><svg class="i"><use href="#i-moon"/></svg></button>
       </div>
     </div>
   </aside>
@@ -538,26 +200,33 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
   <main class="main">
     <!-- ================= STUDIO ================= -->
     <section class="view" id="view-studio" aria-label="Studio" data-stage="runway">
-      <!-- ================= Runway : écran d'ouverture ================= -->
+      <!-- ================= Ouverture ================= -->
       <div id="runway">
-        <div class="rw-horizon" aria-hidden="true"></div>
+        <div class="rw-aura" aria-hidden="true"></div>
         <div class="rw-inner">
+          <span class="rw-eyebrow"><span class="ai-dot"></span>Copilote de prospection NovaFlow</span>
           <h1 class="rw-q">À qui écrit-on&nbsp;?</h1>
-          <div class="rw-field halo" id="rwField" data-halo="idle">
-            <div class="rw-mirror" id="rwMirror" aria-hidden="true"></div>
-            <textarea id="rwInput" rows="1" maxlength="1500" spellcheck="false" autocomplete="off"
-              aria-label="Décrivez le prospect en une phrase" aria-describedby="rwHint"
-              placeholder="Un nom, un poste, une entreprise… ou collez un profil LinkedIn"></textarea>
-            <button class="rw-go" id="rwGo" type="button" aria-label="Rédiger l'email" aria-disabled="true"><svg class="i"><use href="#i-up"/></svg></button>
+          <p class="rw-sub">Une phrase suffit. MailPilot comprend le prospect, cherche dans votre base et rédige l'email.</p>
+          <div class="rw-field" id="rwField" data-halo="idle">
+            <div class="rw-text">
+              <div class="rw-mirror" id="rwMirror" aria-hidden="true"></div>
+              <textarea id="rwInput" rows="1" maxlength="1500" spellcheck="false" autocomplete="off"
+                aria-label="Décrivez le prospect en une phrase" aria-describedby="rwHint"
+                placeholder="Karim Bennani, DAF chez Atlas Transports à Casablanca, retards de paiement…"></textarea>
+            </div>
+            <div class="rw-tools">
+              <button class="rw-tool" type="button" id="rwLinkedIn"><svg class="i"><use href="#i-in"/></svg><span>Profil LinkedIn</span></button>
+              <label class="rw-tool" id="drop"><input type="file" id="csv" accept=".csv" class="sr"><svg class="i"><use href="#i-upload"/></svg><span>Importer un CSV</span></label>
+              <span class="sp"></span>
+              <span class="rw-hint" id="rwHint" aria-live="polite"></span>
+              <button class="rw-go" id="rwGo" type="button" aria-label="Rédiger l'email" aria-disabled="true"><svg class="i"><use href="#i-up"/></svg></button>
+            </div>
           </div>
-          <div class="rw-hint" id="rwHint" aria-live="polite"></div>
           <div class="rw-heard" id="rwHeard" role="group" aria-label="Ce que MailPilot a compris (cliquer pour corriger)" hidden></div>
-          <div class="rw-meta">
-            <span class="rw-knows" id="rwKnows">Connexion à la base NovaFlow…</span>
-            <span class="rw-waiting" id="rwWaiting" hidden></span>
+          <div class="rw-preview" id="rwPreview" hidden>
+            <div class="rw-card" id="rwPerson"></div>
+            <div class="rw-card rw-insight" id="rwInsight" hidden></div>
           </div>
-          <div class="rw-try"><span>Essayer avec</span><span id="rwExamples" style="display:contents"></span></div>
-          <label class="rw-csv" id="drop"><input type="file" id="csv" accept=".csv" class="sr">Plusieurs prospects ? <u>Importer un fichier CSV</u>, 20 au maximum</label>
         <div class="file-card" id="fileCard">
           <div class="row"><svg class="i" style="color:var(--pine)"><use href="#i-file"/></svg>
             <div class="meta"><b id="fileName">fichier.csv</b><span id="fileInfo" class="muted"></span></div>
@@ -566,98 +235,84 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
           <div class="progress" id="csvProg"><i></i></div>
           <button class="btn line wide" type="button" id="csvGo" style="margin-top:10px"><svg class="i"><use href="#i-layers"/></svg>Rédiger les emails du fichier</button>
         </div>
+          <div class="rw-meta">
+            <span class="rw-knows" id="rwKnows">Connexion à la base NovaFlow…</span>
+            <span class="rw-waiting" id="rwWaiting" hidden></span>
+          </div>
+          <div class="rw-try"><span>Essayer avec</span><span id="rwExamples" style="display:contents"></span></div>
         </div>
-        <div class="rw-drop" aria-hidden="true"><div><b>Déposez le fichier ici</b><small>MailPilot rédige un email par prospect, 20 au maximum.</small></div></div>
+        <div class="rw-drop" aria-hidden="true"><div><b>Déposez le fichier</b><small>Un email par prospect, 20 au maximum.</small></div></div>
       </div>
 
       <!-- ================= Espace de travail ================= -->
-      <div class="topbar">
+      <div class="topbar wk-top">
         <div class="wk-who" id="wkWho"></div>
         <div class="grow"></div>
+        <div class="seg-panes"><div class="seg" role="group" aria-label="Panneau affiché">
+          <button type="button" data-pane="copilot" aria-pressed="false">Copilote</button>
+          <button type="button" data-pane="review" aria-pressed="true">Email</button>
+          <button type="button" data-pane="insights" aria-pressed="false">Analyse</button>
+        </div></div>
         <button class="btn ghost wk-edit" type="button" id="editBrief"><svg class="i"><use href="#i-pen"/></svg><span>Modifier la demande</span></button>
-        <button class="btn line" type="button" id="newBtn"><svg class="i"><use href="#i-plus"/></svg>Nouveau prospect</button>
+        <button class="btn line" type="button" id="newBtn"><svg class="i"><use href="#i-plus"/></svg><span>Nouveau prospect</span></button>
       </div>
-      <div class="seg-panes"><div class="seg" role="group" aria-label="Panneau affiché">
-        <button type="button" data-pane="copilot" aria-pressed="false">Copilote</button>
-        <button type="button" data-pane="review" aria-pressed="true">Relecture</button>
-      </div></div>
       <div class="studio" id="studio" data-m="review">
         <!-- copilote -->
-        <div class="pane" id="copilotPane">
-          <div class="pane-head"><svg class="i" style="color:var(--pine)"><use href="#i-chat"/></svg><h2>Copilote</h2><span class="sub">Modifier, demander, préciser</span></div>
+        <section class="pane" id="copilotPane" aria-label="Copilote">
+          <div class="pane-head"><span class="ai-dot"></span><h2>Copilote</h2><span class="sub">Demandez une modification</span></div>
           <div id="msgs" aria-live="polite"></div>
           <div class="suggest" id="suggest"></div>
           <form class="composer" id="composer">
-            <textarea id="input" rows="1" maxlength="2000" placeholder="Demandez une modification ou posez une question…" aria-label="Message au copilote"></textarea>
+            <textarea id="input" rows="1" maxlength="2000" placeholder="Demandez une modification…" aria-label="Message au copilote"></textarea>
             <button class="send" id="sendMsg" aria-label="Envoyer le message"><svg class="i"><use href="#i-up"/></svg></button>
           </form>
-        </div>
+        </section>
 
-        <!-- relecture -->
-        <div class="pane review" id="reviewPane">
-          <div class="pane-head"><svg class="i" style="color:var(--pine)"><use href="#i-mail"/></svg><h2>Relecture</h2><span class="status-pill" id="dStatus" hidden></span></div>
+        <!-- email -->
+        <section class="pane review" id="reviewPane" aria-label="Email">
+          <div class="rv-head">
+            <span class="status-pill" id="dStatus" hidden></span>
+            <div class="steps" aria-label="Étapes avant envoi">
+              <div class="step" id="st1"><span class="n"><span>1</span><svg class="i"><use href="#i-check"/></svg></span><b>À relire</b></div>
+              <div class="bar" id="br1"></div>
+              <div class="step" id="st2"><span class="n"><span>2</span><svg class="i"><use href="#i-check"/></svg></span><b>Validé</b></div>
+              <div class="bar" id="br2"></div>
+              <div class="step" id="st3"><span class="n"><span>3</span><svg class="i"><use href="#i-check"/></svg></span><b>Envoyé</b></div>
+            </div>
+          </div>
           <div class="pane-body" id="rvBody">
-            <!-- vide -->
             <div class="empty" id="rvEmpty">
-              <svg class="illu" viewBox="0 0 148 112" aria-hidden="true">
-                <ellipse cx="74" cy="104" rx="46" ry="5" fill="var(--line)"/>
-                <g class="float">
-                  <rect x="24" y="16" width="100" height="72" rx="10" fill="var(--surface)" stroke="var(--line-2)" stroke-width="1.5"/>
-                  <path d="M26 22l48 34 48-34" fill="none" stroke="var(--line-2)" stroke-width="1.5"/>
-                  <rect x="40" y="62" width="44" height="5" rx="2.5" fill="var(--line)"/>
-                  <rect x="40" y="72" width="30" height="5" rx="2.5" fill="var(--line)"/>
-                  <circle cx="112" cy="22" r="13" fill="var(--pine)"/>
-                  <path d="M106.5 22.5l4 3.6 6.5-7.4" fill="none" stroke="var(--pine-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                </g>
-              </svg>
+              <div class="orb" aria-hidden="true"></div>
               <h3>Aucun email affiché</h3>
               <p>Décrivez un prospect en une phrase, MailPilot rédige l'email. Rien ne part sans votre validation.</p>
-              <button class="btn primary" type="button" id="toRunway" style="margin-top:16px"><svg class="i"><use href="#i-pen"/></svg>Écrire à un prospect</button>
+              <button class="btn primary" type="button" id="toRunway" style="margin-top:16px"><svg class="i"><use href="#i-spark"/></svg>Écrire à un prospect</button>
             </div>
-            <!-- génération -->
             <div class="skel" id="rvSkel" hidden>
               <ul class="phases" id="phases">
                 <li><span class="pi"></span>Recherche des offres et références dans la base</li>
                 <li><span class="pi"></span>Rédaction de l'email personnalisé</li>
                 <li><span class="pi"></span>Contrôle qualité automatique</li>
               </ul>
-              <div class="mail halo" data-halo="think"><div class="sk" style="width:62%;height:18px;margin-bottom:22px"></div><div class="sk" style="width:38%"></div><div class="sk" style="width:100%;margin-top:26px"></div><div class="sk" style="width:94%"></div><div class="sk" style="width:97%"></div><div class="sk" style="width:58%"></div><div class="sk" style="width:90%;margin-top:22px"></div><div class="sk" style="width:72%"></div></div>
+              <div class="mail"><div class="sk" style="width:58%;height:22px;margin-bottom:26px"></div><div class="sk" style="width:34%"></div><div class="sk" style="width:100%;margin-top:30px"></div><div class="sk" style="width:94%"></div><div class="sk" style="width:97%"></div><div class="sk" style="width:62%"></div><div class="sk" style="width:90%;margin-top:26px"></div><div class="sk" style="width:70%"></div></div>
             </div>
-            <!-- brouillon -->
             <div id="rvDraft" hidden>
-              <div class="rv-top">
-                <div class="steps" aria-label="Étapes avant envoi">
-                  <div class="step" id="st1"><span class="n"><span>1</span><svg class="i"><use href="#i-check"/></svg></span><b>À relire</b></div>
-                  <div class="bar" id="br1"></div>
-                  <div class="step" id="st2"><span class="n"><span>2</span><svg class="i"><use href="#i-check"/></svg></span><b>Validé</b></div>
-                  <div class="bar" id="br2"></div>
-                  <div class="step" id="st3"><span class="n"><span>3</span><svg class="i"><use href="#i-check"/></svg></span><b>Envoyé</b></div>
-                </div>
-              </div>
               <div class="rv-scroll" id="rvScroll">
-                <div class="qc">
-                  <div class="ring"><svg viewBox="0 0 56 56"><circle class="track" cx="28" cy="28" r="24"/><circle class="val" id="ringVal" cx="28" cy="28" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"/></svg><b id="ringTxt">0</b></div>
-                  <div class="qc-txt"><b id="qcTitle">Contrôle qualité</b><span id="qcSub">10 critères : personnalisation, chiffres vérifiés, ton, désinscription…</span>
-                    <ul class="issues" id="dIssues"></ul></div>
-                </div>
                 <article class="mail" id="mail">
                   <div class="mail-bar">
-                    <button class="btn" type="button" id="editBtn"><svg class="i"><use href="#i-pen"/></svg><span>Modifier</span></button>
-                    <button class="btn" type="button" id="cancelEdit" hidden>Annuler</button>
+                    <button class="btn ghost" type="button" id="editBtn"><svg class="i"><use href="#i-pen"/></svg><span>Modifier</span></button>
+                    <button class="btn ghost" type="button" id="cancelEdit" hidden>Annuler</button>
                     <span class="sp"></span><span class="ver" id="dVersion"></span>
                   </div>
-                  <div class="mail-head">
-                    <h3 class="mail-subject" id="dSubject"></h3>
-                    <div class="who"><div class="av">NF</div><div class="l"><b id="dFrom">Équipe commerciale NovaFlow</b><span>À <span id="dTo" style="display:inline;color:#34423F"></span></span></div><time id="dTime"></time></div>
-                  </div>
+                  <h2 class="mail-subject" id="dSubject"></h2>
+                  <div class="who"><div class="av">NF</div><div class="l"><b id="dFrom">Équipe commerciale NovaFlow</b><span>À <span id="dTo"></span></span></div><time id="dTime"></time></div>
                   <div class="mail-body" id="dBody"></div>
                   <div class="mail-foot" id="dSources"></div>
-                  <div class="stamp" id="stamp">VALIDÉ</div>
+                  <div class="stamp" id="stamp">Validé</div>
                 </article>
                 <div class="sent-card" id="sentCard">
                   <div class="badge"><svg class="i"><use href="#i-send"/></svg></div>
                   <h3>Email envoyé</h3><p id="sentTxt"></p>
-                  <button class="btn line" type="button" id="sentNew"><svg class="i"><use href="#i-plus"/></svg>Rédiger le suivant</button>
+                  <button class="btn primary" type="button" id="sentNew"><svg class="i"><use href="#i-plus"/></svg>Écrire au suivant</button>
                 </div>
                 <details class="history"><summary><svg class="i" style="width:15px;height:15px"><use href="#i-clock"/></svg>Historique des versions</summary><ul class="tl" id="dHistory"></ul></details>
               </div>
@@ -671,7 +326,25 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
             <button class="btn primary" type="button" id="approveBtn"><svg class="i"><use href="#i-check"/></svg>Valider</button>
             <button class="btn primary" type="button" id="sendBtn"><svg class="i"><use href="#i-send"/></svg>Envoyer</button>
           </div>
-        </div>
+        </section>
+
+        <!-- analyse -->
+        <aside class="pane insights" id="insightsPane" aria-label="Analyse de l'email">
+          <div class="pane-head"><span class="ai-dot"></span><h2>Analyse</h2><span class="sub" id="mVer"></span></div>
+          <div class="pane-body" id="insBody">
+            <p class="ins-empty" id="insEmpty">L'analyse de l'email apparaîtra ici : qualité, personnalisation, appel à l'action, risque spam.</p>
+            <div id="insContent" hidden>
+              <section class="card q-card" style="--i:0">
+                <div class="ring"><svg viewBox="0 0 56 56"><circle class="track" cx="28" cy="28" r="24"/><circle class="val" id="ringVal" cx="28" cy="28" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"/></svg><b id="ringTxt">0</b></div>
+                <div class="qc-txt"><b id="qcTitle">Contrôle qualité</b><span id="qcSub"></span><ul class="issues" id="dIssues"></ul></div>
+              </section>
+              <div class="tiles" id="mTiles"></div>
+              <section class="card" style="--i:5"><h3><svg class="i"><use href="#i-target"/></svg>Besoins du prospect</h3><div class="pains" id="mPains"></div></section>
+              <section class="card" style="--i:6"><h3><svg class="i"><use href="#i-spark"/></svg>Suggestions</h3><div class="suggs" id="mSugg"></div></section>
+              <p class="ins-note" id="mNote"></p>
+            </div>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -749,9 +422,10 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-in" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V16M8 7.5v.5M12 16v-3.2a2.3 2.3 0 0 1 4.6 0V16M12 10.5V16"/></symbol>
 </svg>
 
-<script src="/static/runway.js?v=3"></script>
+<script src="/static/runway.js?v=4"></script>
 <script>
 {
 /* =========================================================================
@@ -868,7 +542,7 @@ window.addEventListener("hashchange", route);
 
 /* Sur mobile, un seul panneau visible à la fois : copilote ou relecture. */
 function setPane(p) {
-  if (p !== "review") p = "copilot";
+  if (!["copilot", "review", "insights"].includes(p)) p = "copilot";
   $("studio").dataset.m = p;
   document.querySelectorAll("[data-pane]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pane === p)));
 }
@@ -886,25 +560,38 @@ $("themeBtn").onclick = toggleTheme;
 /* =========================================================================
    Copilote
    ========================================================================= */
-function addMsg(text, who = "bot", meta = null) {
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Révèle un texte mot à mot, comme une réponse qui se forme. Le texte est déjà complet : rien n'est inventé. */
+function streamInto(el, text, done) {
+  if (reduceMotion() || !text) { el.textContent = text; done && done(); return; }
+  const parts = String(text).split(/(\s+)/); let i = 0; el.textContent = ""; el.classList.add("streaming");
+  const per = Math.max(2, Math.ceil(parts.length / 70));         // ~1,2 s quelle que soit la longueur
+  (function step() {
+    el.textContent += parts.slice(i, i + per).join(""); i += per; $("msgs").scrollTop = 1e9;
+    if (i < parts.length) setTimeout(step, 16); else { el.classList.remove("streaming"); done && done(); }
+  })();
+}
+function addMsg(text, who = "bot", meta = null, stream = false) {
   const d = document.createElement("div"); d.className = "m " + who;
-  const av = who.startsWith("user") ? "" : `<span class="av">${icon("send")}</span>`;
+  const av = who.startsWith("user") ? "" : `<span class="av">${icon("spark")}</span>`;
   d.innerHTML = av + `<div><div class="bubble"></div></div>`;
-  d.querySelector(".bubble").textContent = text;
-  if (meta && meta.length) { const m = document.createElement("div"); m.className = "meta"; m.innerHTML = meta.map(t => `<span class="tag">${icon(t[0])}${esc(t[1])}</span>`).join(""); d.lastElementChild.appendChild(m); }
-  $("msgs").appendChild(d); $("msgs").scrollTop = 1e9; return d;
+  const bubble = d.querySelector(".bubble");
+  const addMeta = () => { if (meta && meta.length) { const m = document.createElement("div"); m.className = "meta"; m.innerHTML = meta.map(t => `<span class="tag">${icon(t[0])}${esc(t[1])}</span>`).join(""); d.lastElementChild.appendChild(m); $("msgs").scrollTop = 1e9; } };
+  $("msgs").appendChild(d);
+  if (stream && who === "bot") streamInto(bubble, text, addMeta); else { bubble.textContent = text; addMeta(); }
+  $("msgs").scrollTop = 1e9; return d;
 }
 function thinking(label) {
   const d = document.createElement("div"); d.className = "m bot thinking";
-  d.innerHTML = `<span class="av">${icon("send")}</span><div class="bubble"><span class="dots"><i></i><i></i><i></i></span><span class="lab"></span></div>`;
+  d.innerHTML = `<span class="av">${icon("spark")}</span><div class="bubble"><span class="dots"><i></i><i></i><i></i></span><span class="lab"></span></div>`;
   d.querySelector(".lab").textContent = label; $("msgs").appendChild(d); $("msgs").scrollTop = 1e9; return d;
 }
-const INTENT = {draft: "rédaction", refine: "modification", answer: "question", clarification: "précision", greeting: "accueil", out_of_scope: "hors sujet", blocked: "bloqué"};
+const INTENT = {generate_email: "rédaction", kb_question: "question", draft: "rédaction", refine: "modification", answer: "question", clarification: "précision", greeting: "accueil", out_of_scope: "hors sujet", blocked: "bloqué"};
 function handle(res) {
   if (res.session_id) { sessionId = res.session_id; store.set("sid", sessionId); }
   const meta = []; if (res.intent) meta.push(["target", INTENT[res.intent] || res.intent]);
   (res.sources || []).forEach(s => meta.push(["book", s]));
-  addMsg(res.message, res.type === "error" || res.type === "blocked" ? "bot err" : "bot", meta);
+  addMsg(res.message, res.type === "error" || res.type === "blocked" ? "bot err" : "bot", meta, true);
   if (res.draft) showDraft(res.draft, true);
 }
 async function busy(fn, label = "MailPilot réfléchit…", generating = false) {
@@ -954,7 +641,10 @@ let briefText = "";   // phrase à l'origine du brouillon affiché ("" s'il vien
 function morph(fn) {
   const animate = document.startViewTransition && $("view-studio").classList.contains("on")
     && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  animate ? document.startViewTransition(fn) : fn();
+  if (!animate) return fn();
+  const t = document.startViewTransition(fn);
+  // une transition interrompue par une autre n'est pas une erreur
+  [t.ready, t.finished, t.updateCallbackDone].forEach(pr => pr && pr.catch(() => {}));
 }
 function renderWho(p = {}) {
   const name = [p.first_name, p.last_name].filter(Boolean).join(" ") || "Prospect";
@@ -992,6 +682,14 @@ const runway = MPRunway.mount({
     }, "Rédaction en cours…", true);
   },
   onFile: (f) => pickCsv(f),
+  searchKb: (q) => api(`/api/kb/search?q=${encodeURIComponent(q)}`),
+  onLinkedIn: () => openModal(`<form class="modal" id="liForm"><div class="mi">${icon("in")}</div><h2>Coller un profil LinkedIn</h2>
+      <p class="lead">Copiez le haut du profil (nom, titre, entreprise, ville) et collez-le ici. MailPilot ne se connecte pas à LinkedIn.</p>
+      <textarea class="nice" id="liText" placeholder="Karim Bennani&#10;Directeur Financier chez Sahara Logistique&#10;Casablanca, Maroc"></textarea>
+      <div class="acts"><button class="btn ghost" type="button" data-x>Annuler</button><button class="btn primary" type="submit">Utiliser ce profil</button></div></form>`, (sc) => {
+      sc.querySelector("[data-x]").onclick = () => closeModal();
+      sc.querySelector("#liForm").onsubmit = (e) => { e.preventDefault(); const t = sc.querySelector("#liText").value.trim(); closeModal(); if (t) runway.setText(t); };
+    }),
   onOpenQueue: () => { location.hash = "#inbox"; setTimeout(() => document.querySelector('#filters [data-f="pending_review"]').click(), 50); },
 });
 $("newBtn").onclick = () => goRunway(true);
@@ -1043,12 +741,13 @@ function startSkeleton() {
   clearInterval(phaseTimer); phaseTimer = setInterval(() => { if (k < lis.length - 1) { lis[k].className = "ok"; k++; lis[k].className = "now"; } }, 7000);
 }
 function stopSkeleton() { clearInterval(phaseTimer); $("rvSkel").hidden = true; if (!current) $("rvEmpty").hidden = false; else { $("rvDraft").hidden = false; } }
-function clearDraft(){ current = null; editing = false; $("rvDraft").hidden = true; $("rvSkel").hidden = true; $("rvEmpty").hidden = false; $("actionbar").classList.remove("on"); $("dStatus").hidden = true; renderSuggestions(); }
+function clearDraft(){ current = null; editing = false; $("rvDraft").hidden = true; $("rvSkel").hidden = true; $("rvEmpty").hidden = false; $("actionbar").classList.remove("on"); $("dStatus").hidden = true;
+  $("insContent").hidden = true; $("insEmpty").hidden = false; $("mVer").textContent = ""; renderSuggestions(); }
 
-function renderBody(text) { return esc(text).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, "<br>")}</p>`).join(""); }
+function renderBody(text) { return esc(text).split(/\n{2,}/).map((p, k) => `<p style="--i:${k}">${p.replace(/\n/g, "<br>")}</p>`).join(""); }
 function setRing(score) {
   const C = 150.8, s = Math.max(0, Math.min(100, score || 0));
-  $("ringVal").style.stroke = s >= 80 ? "var(--ok)" : s >= 60 ? "var(--saffron)" : "var(--bad)";
+  $("ringVal").style.stroke = s >= 80 ? "url(#gRing)" : s >= 60 ? "var(--amber)" : "var(--red)";
   requestAnimationFrame(() => { $("ringVal").style.strokeDashoffset = String(C * (1 - s / 100)); });
   const t0 = performance.now(); const from = 0;
   (function tick(t){ const k = Math.min(1, (t - t0) / 900); $("ringTxt").textContent = Math.round(from + (s - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); })(t0);
@@ -1078,14 +777,18 @@ function showDraft(d, fresh = false) {
   $("dSources").hidden = !(d.sources || []).length;
   const mail = $("mail"); mail.classList.remove("flyaway"); mail.hidden = d.status === "sent" && prevStatus !== "approved" ? false : false;
   mail.classList.toggle("rejected", d.status === "rejected");
-  $("stamp").className = "stamp"; $("stamp").textContent = "VALIDÉ";
+  $("stamp").className = "stamp"; $("stamp").textContent = "Validé";
   if (d.status === "approved") { $("stamp").classList.add("on"); }
-  if (d.status === "sent") { $("stamp").textContent = "ENVOYÉ"; $("stamp").classList.add("on", "sent"); }
+  if (d.status === "sent") { $("stamp").textContent = "Envoyé"; $("stamp").classList.add("on", "sent"); }
   $("sentCard").classList.remove("on");
   $("editBtn").hidden = d.status === "sent"; $("cancelEdit").hidden = true; $("editBtn").querySelector("span").textContent = "Modifier";
   $("actionbar").classList.add("on");
   refreshActions(); renderSuggestions();
-  if (fresh) { $("rvScroll").scrollTop = 0; mail.animate([{opacity: 0, transform: "translateY(14px) scale(.985)"}, {opacity: 1, transform: "none"}], {duration: 520, easing: "cubic-bezier(.2,.8,.2,1)"}); if (isMobile()) setPane("review"); }
+  mail.classList.toggle("fresh", !!fresh);
+  if (fresh) { $("rvScroll").scrollTop = 0; if (isMobile()) setPane("review"); }
+  $("insEmpty").hidden = true; $("insContent").hidden = false;
+  $("mVer").textContent = `Version ${d.version}`;
+  loadAnalysis(d);
   updateBadge();
   api(`/api/drafts/${d.id}`).then(full => {
     const verbs = {created: "Rédigé par MailPilot", generated: "Rédigé par MailPilot", edited: "Modifié", refined: "Modifié par le copilote", approved: "Validé", rejected: "Rejeté"};
@@ -1094,6 +797,46 @@ function showDraft(d, fresh = false) {
       return `<li><b>v${esc(h.version)}</b> · ${esc(label)} <span class="muted">(${esc(h.actor === "user" ? "vous" : h.actor)})</span><time>${esc(ago(h.created_at))}</time></li>`; }).join("");
   }).catch(() => {});
 }
+/* =========================================================================
+   Analyse de l'email (GET /api/drafts/{id}/analysis, calculée sans appel au modèle)
+   ========================================================================= */
+let analysisSeq = 0;
+function loadAnalysis(d) {
+  const seq = ++analysisSeq;
+  $("mTiles").innerHTML = Array.from({length: 4}, (_, k) => `<div class="tile sk-tile" style="--i:${k + 1}"></div>`).join("");
+  $("mPains").innerHTML = ""; $("mSugg").innerHTML = ""; $("mNote").textContent = "";
+  api(`/api/drafts/${d.id}/analysis`).then(a => { if (seq === analysisSeq && current && current.id === d.id) renderAnalysis(a); })
+    .catch(() => { if (seq === analysisSeq) $("mTiles").innerHTML = `<p class="ins-note">L'analyse détaillée n'a pas pu être chargée.</p>`; });
+}
+const pct = (v) => Math.max(0, Math.min(100, Number(v) || 0));
+const tone = (v) => v >= 75 ? "ok" : v >= 50 ? "" : v >= 30 ? "warn" : "bad";
+function renderAnalysis(a) {
+  const p = a.personalization, r = a.readability, c = a.cta, sp = a.spam;
+  const used = p.items.filter(x => x.found).length;
+  const tiles = [
+    {t: "Personnalisation", v: `${pct(p.score)}<small>%</small>`, m: `<div class="meter ${tone(p.score)}"><i style="width:${pct(p.score)}%"></i></div>`,
+     d: `${used} information${used > 1 ? "s" : ""} sur ${p.items.length} reprise${used > 1 ? "s" : ""}`, title: p.items.map(x => `${x.found ? "✓" : "✗"} ${x.label} : ${x.value}`).join("\n")},
+    {t: "Lisibilité", v: `${pct(r.score)}<small>/100</small>`, m: `<div class="meter ${tone(r.score)}"><i style="width:${pct(r.score)}%"></i></div>`,
+     d: `${esc(r.label)} · ${r.words} mots · ${r.reading_seconds} s`, title: `Phrases de ${r.avg_sentence} mots en moyenne`},
+    {t: "Appel à l'action", v: esc(c.strength), word: true, m: `<div class="meter ${tone(c.score)}"><i style="width:${Math.max(4, pct(c.score))}%"></i></div>`,
+     d: esc(c.reasons[c.reasons.length > 1 ? 1 : 0] || ""), title: c.sentence || c.reasons.join("\n")},
+    {t: "Risque spam", v: esc(sp.level), word: true, m: `<div class="levels" data-l="${esc(sp.level)}"><i></i><i></i><i></i></div>`,
+     d: esc(sp.reasons[0] || ""), title: sp.reasons.join("\n")},
+  ];
+  $("mTiles").innerHTML = tiles.map((x, k) => `<div class="tile" style="--i:${k + 1}" title="${esc(x.title)}"><div class="t">${x.t}</div>
+    <div class="v${x.word ? " word" : ""}">${x.v}</div>${x.m}<div class="d">${x.d}</div></div>`).join("");
+  const brief = a.pains.from_brief, seen = a.pains.detected;
+  $("mPains").innerHTML = (brief.length ? brief.map(b => `<span class="pain ${b.addressed ? "yes" : "no"}">${icon(b.addressed ? "check" : "alert")}${esc(b.text)}${b.addressed ? "" : " : absent de l'email"}</span>`).join("")
+    : `<span class="pains-lab">Aucun besoin indiqué dans la demande.</span>`)
+    + (seen.length ? `<span class="pains-lab">Repérés dans l'email</span>` + seen.map(x => `<span class="pain seen">${esc(x)}</span>`).join("") : "");
+  const can = current && current.status !== "sent";
+  $("mSugg").innerHTML = a.suggestions.length ? a.suggestions.map((x, k) => `<button type="button" class="sg" data-k="${k}" ${can ? "" : "disabled"}>${icon("spark")}<span>${esc(x)}</span>${icon("arrow", "i go")}</button>`).join("")
+    : `<span class="pains-lab">Rien à signaler : l'email couvre la demande.</span>`;
+  $("mSugg").querySelectorAll(".sg").forEach(b => b.onclick = () => { if (isMobile() || isNarrow()) setPane("copilot"); sendChat(`Améliore l'email : ${a.suggestions[+b.dataset.k]}`); });
+  $("mNote").textContent = a.method;
+}
+const isNarrow = () => matchMedia("(max-width:1280px)").matches;
+
 function refreshActions() {
   if (!current) return; const st = current.status; const b = busyCount > 0;
   $("approveBtn").hidden = editing || st === "approved" || st === "sent";
@@ -1313,8 +1056,9 @@ $("fbBtn").onclick = openFeedback;
   try { const h = await api("/api/health"); const ok = h.llm.ok;
     $("hDot").dataset.s = ok ? "ok" : "bad";
     $("hTxt").textContent = ok ? `Modèle prêt · ${h.kb_chunks ?? 0} extraits` : "Modèle indisponible";
+    $("health").dataset.tip = $("hTxt").textContent;
     runway.setKnowledge(h.kb_chunks, ok);
-  } catch { $("hDot").dataset.s = "bad"; $("hTxt").textContent = "Serveur injoignable"; runway.setKnowledge(null, false); }
+  } catch { $("hDot").dataset.s = "bad"; $("hTxt").textContent = "Serveur injoignable"; $("health").dataset.tip = "Serveur injoignable"; runway.setKnowledge(null, false); }
   addMsg("Bonjour ! Je rédige des emails de prospection à partir de la base NovaFlow : offres, prix, références clients. Décrivez un prospect en une phrase, ou demandez-moi directement. Aucun email ne part sans votre validation.");
   updateBadge();
 })();
