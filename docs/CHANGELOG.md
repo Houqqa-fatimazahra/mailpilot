@@ -1,5 +1,12 @@
 # Journal des évolutions
 
+## v5.1 — Envoi plus clair (19/12/2026)
+- Si le prospect n'a pas d'adresse, la fenêtre d'envoi demande l'adresse au lieu d'échouer
+  (nouvelle route `PUT /api/drafts/{id}/recipient` ; le contenu ne change pas, donc la validation est conservée).
+- `/api/health` indique le mode d'envoi (`delivery` : `outbox` ou `smtp`). En mode démo, la fenêtre et l'écran final
+  disent clairement que l'email est enregistré dans `data/outbox/` et que rien ne part sur Internet.
+- 2 nouveaux tests (61 au total).
+
 ## Interface v5 — Design d'après la maquette de Fatima (19/12/2026)
 Nouvelle interface claire, construite à partir de la maquette fournie (bordeaux ; variante orange).
 - Design system (`static/theme.css`) : fond rosé très léger, cartes blanches, police Plus Jakarta Sans

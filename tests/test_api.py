@@ -96,3 +96,18 @@ def test_llm_unavailable_on_generate_returns_503(client):
 
 def test_frontend_served(client):
     assert "MailPilot" in client.get("/").text
+
+
+def test_set_recipient_keeps_approval_then_send(client):
+    d = client.post("/api/generate", json={"prospect": {**PROSPECT, "email": ""}}).json()["draft"]
+    client.post(f"/api/drafts/{d['id']}/approve")
+    assert client.put(f"/api/drafts/{d['id']}/recipient", json={"email": "pas-une-adresse"}).status_code == 400
+    r = client.put(f"/api/drafts/{d['id']}/recipient", json={"email": "salma@example.com"}).json()
+    assert r["prospect"]["email"] == "salma@example.com" and r["status"] == "approved"
+    sent = client.post(f"/api/drafts/{d['id']}/send").json()
+    assert sent["status"] == "sent" and sent["delivery"]["mode"] == "outbox"
+    assert client.put(f"/api/drafts/{d['id']}/recipient", json={"email": "x@example.com"}).status_code == 409
+
+
+def test_health_reports_delivery_mode(client):
+    assert client.get("/api/health").json()["delivery"] == "outbox"

@@ -112,6 +112,10 @@
 .recipient{display:flex;align-items:center;gap:10px;padding:12px;border-radius:var(--r-md);background:var(--surface-2);border:1px solid var(--line)}
 .recipient .ini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:12.5px}
 .recipient b{display:block;font-size:14px;font-weight:600} .recipient small{color:var(--muted)}
+.field-err{margin:6px 0 0;font-size:12.5px;color:var(--bad)}
+.nice[aria-invalid=true]{border-color:var(--bad)}
+.send-note{display:flex;gap:9px;align-items:flex-start;margin:14px 0 0;padding:10px 12px;border-radius:var(--r-md);background:var(--acc-soft);color:var(--ink-2);font-size:13px;line-height:1.45}
+.send-note .i{flex:none;width:16px;height:16px;margin-top:2px;color:var(--accent)}
 .palette{width:min(620px,100%);padding:0;overflow:hidden}
 .palette .pin{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .palette .pin input{flex:1;border:0;outline:0;background:transparent;font-size:16px}
@@ -426,7 +430,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
                 </article>
                 <div class="sent-card" id="sentCard">
                   <div class="badge"><svg class="i"><use href="#i-send"/></svg></div>
-                  <h3>Email envoyé</h3><p id="sentTxt"></p>
+                  <h3 id="sentTitle">Email envoyé</h3><p id="sentTxt"></p>
                   <button class="btn primary" type="button" id="sentNew"><svg class="i"><use href="#i-plus"/></svg>Écrire au suivant</button>
                 </div>
                 <details class="history"><summary><svg class="i" style="width:15px;height:15px"><use href="#i-clock"/></svg>Historique des versions</summary><ul class="tl" id="dHistory"></ul></details>
@@ -646,15 +650,35 @@ function askToken() {
     });
   });
 }
+let deliveryMode = "outbox";
+const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+/* Résout à null (annulé) ou à {email} : l'adresse à utiliser, saisie ici si elle manque. */
 function confirmSend(d) {
   return new Promise((res) => {
-    modalResolve = (v) => res(!!v);
+    modalResolve = (v) => res(v || null);
     const p = d.prospect || {};
-    openModal(`<div class="modal"><div class="mi">${icon("send")}</div><h2>Envoyer cet email ?</h2>
-      <p class="lead">L'email validé partira tel qu'affiché. Cette action ne peut pas être annulée.</p>
-      <div class="recipient">${avatar(p)}<div><b>${esc([p.first_name, p.last_name].filter(Boolean).join(" "))} · ${esc(p.company || "")}</b><small>${esc(p.email || "adresse email manquante")}</small></div></div>
-      <div class="acts"><button class="btn ghost" type="button" data-x="0">Annuler</button><button class="btn primary" type="button" data-x="1">${icon("send")}Envoyer</button></div></div>`, (s) => {
-      s.querySelectorAll("[data-x]").forEach(b => b.onclick = () => closeModal(b.dataset.x === "1"));
+    const has = EMAIL_OK.test((p.email || "").trim());
+    const demo = deliveryMode !== "smtp";
+    const who = esc([p.first_name, p.last_name].filter(Boolean).join(" ")) + (p.company ? " · " + esc(p.company) : "");
+    openModal(`<form class="modal" id="sendForm" novalidate><div class="mi">${icon("send")}</div>
+      <h2>${has ? "Envoyer cet email ?" : "À quelle adresse envoyer ?"}</h2>
+      <p class="lead">${has ? "L'email validé partira tel qu'affiché. Cette action ne peut pas être annulée."
+        : "Ce prospect n'a pas encore d'adresse email. Ajoutez-la pour pouvoir envoyer."}</p>
+      <div class="recipient">${avatar(p)}<div><b>${who}</b><small>${has ? esc(p.email) : "adresse email manquante"}</small></div></div>
+      ${has ? "" : `<label class="lbl" for="rcpIn">Adresse email du prospect</label>
+      <input class="nice" id="rcpIn" type="email" autocomplete="off" inputmode="email" placeholder="prenom@entreprise.ma" aria-describedby="rcpErr">
+      <p class="field-err" id="rcpErr" role="alert" hidden>Saisissez une adresse valide, par exemple salma@atlas-transports.ma.</p>`}
+      ${demo ? `<p class="send-note">${icon("alert")}<span><b>Mode démonstration.</b> Aucun email ne quitte l'ordinateur : il est enregistré en fichier .eml dans data/outbox.</span></p>` : ""}
+      <div class="acts"><button class="btn ghost" type="button" data-x>Annuler</button>
+        <button class="btn primary" type="submit">${icon("send")}${demo ? "Envoyer (démo)" : "Envoyer"}</button></div></form>`, (s) => {
+      s.querySelector("[data-x]").onclick = () => closeModal(null);
+      s.querySelector("#sendForm").onsubmit = (e) => {
+        e.preventDefault();
+        if (has) return closeModal({email: p.email.trim()});
+        const inp = s.querySelector("#rcpIn"), v = inp.value.trim();
+        if (!EMAIL_OK.test(v)) { s.querySelector("#rcpErr").hidden = false; inp.setAttribute("aria-invalid", "true"); inp.focus(); return; }
+        closeModal({email: v, added: true});
+      };
     });
   });
 }
@@ -1016,15 +1040,19 @@ function saveEdit() {
 }
 async function act(a) {
   if (!current) return;
-  if (a === "send" && !(await confirmSend(current))) return;
+  let rcp = null;
+  if (a === "send" && !(rcp = await confirmSend(current))) return;
   busy(async () => {
+    if (rcp && rcp.added) current = await api(`/api/drafts/${current.id}/recipient`, {method: "PUT", body: {email: rcp.email}});
     const d = await api(`/api/drafts/${current.id}/${a}`, {method: "POST"});
     if (a === "send") {
       $("actionbar").classList.remove("on"); $("mail").classList.add("flyaway");
       await new Promise(r => setTimeout(r, 820));
       showDraft(d); $("mail").hidden = true; $("sentCard").classList.add("on");
-      $("sentTxt").textContent = d.delivery?.mode === "outbox" ? "Mode démonstration : l'email a été enregistré en fichier .eml dans data/outbox." : "L'email est parti par SMTP.";
-      toast("Email envoyé.");
+      const demo = d.delivery?.mode === "outbox";
+      $("sentTitle").textContent = demo ? "Email enregistré (démo)" : "Email envoyé";
+      $("sentTxt").textContent = demo ? `Mode démonstration : l'email pour ${d.delivery.to} a été enregistré dans data/outbox/${d.delivery.file}. Rien n'est parti sur Internet.` : `L'email est parti par SMTP à ${d.delivery?.to || "le prospect"}.`;
+      toast(demo ? "Email enregistré dans data/outbox (démo)." : "Email envoyé.");
     } else {
       showDraft(d);
       if (a === "approve") { $("approveBtn").blur(); const st = $("stamp"); st.classList.remove("on"); st.scrollIntoView({block: "center", behavior: "smooth"}); setTimeout(() => { st.classList.add("on"); celebrate(); }, 420); toast("Email validé. Vous pouvez l'envoyer."); }
@@ -1325,6 +1353,7 @@ async function refreshHealth() {
     $("hDot").dataset.s = ok ? "ok" : "bad";
     $("hTxt").textContent = ok ? "Modèle prêt" : "Modèle indisponible";
     $("sbChunks").textContent = h.kb_chunks ?? "—";
+    if (h.delivery) deliveryMode = h.delivery;
     $("aiOnline").classList.toggle("off", !ok); $("aiOnline").lastChild.textContent = ok ? "En ligne" : "Hors ligne";
     runway.setKnowledge(h.kb_chunks, ok);
   } catch { $("hDot").dataset.s = "bad"; $("hTxt").textContent = "Serveur injoignable"; $("aiOnline").classList.add("off"); $("aiOnline").lastChild.textContent = "Hors ligne"; runway.setKnowledge(null, false); }

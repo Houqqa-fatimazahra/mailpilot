@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 import time
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
@@ -28,6 +29,8 @@ async def lifespan(_app):
         pass  # l'index sera construit au premier appel quand Ollama sera disponible
     yield
 
+
+EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
 
 app = FastAPI(title="MailPilot — Agent IA de prospection NovaFlow", version="1.0.0", lifespan=lifespan)
 
@@ -86,6 +89,10 @@ class DraftEdit(BaseModel):
     body: str | None = Field(None, max_length=6000)
 
 
+class RecipientIn(BaseModel):
+    email: str = Field(..., min_length=3, max_length=254)
+
+
 class FeedbackIn(BaseModel):
     session_id: str | None = None
     draft_id: str | None = None
@@ -103,7 +110,8 @@ def health():
         kb = len(get_kb().chunks)
     except LLMError:
         pass
-    return {"status": "ok", "llm": get_provider().health(), "kb_chunks": kb, "auth_required": bool(settings.access_token)}
+    return {"status": "ok", "llm": get_provider().health(), "kb_chunks": kb, "auth_required": bool(settings.access_token),
+            "delivery": "smtp" if settings.smtp_enabled else "outbox"}
 
 
 @app.post("/api/chat", dependencies=[Depends(guard)])
@@ -162,6 +170,20 @@ def draft_analysis(draft_id: str):
     if not d:
         raise HTTPException(404, "Brouillon introuvable.")
     return analysis.analyze(d)
+
+
+@app.put("/api/drafts/{draft_id}/recipient", dependencies=[Depends(guard)])
+def set_recipient(draft_id: str, body: RecipientIn):
+    """Ajoute ou corrige l'adresse du prospect. Le contenu ne change pas, donc la validation est conservée."""
+    d = db.get_draft(draft_id)
+    if not d:
+        raise HTTPException(404, "Brouillon introuvable.")
+    if d["status"] == "sent":
+        raise HTTPException(409, "Email déjà envoyé : destinataire non modifiable.")
+    email = body.email.strip()
+    if not EMAIL_RE.fullmatch(email):
+        raise HTTPException(400, "Adresse email invalide.")
+    return db.set_draft_email(draft_id, email)
 
 
 @app.patch("/api/drafts/{draft_id}", dependencies=[Depends(guard)])

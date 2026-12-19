@@ -153,6 +153,19 @@ def update_draft(draft_id, *, subject=None, body=None, status=None, quality=None
     return get_draft(draft_id)
 
 
+def set_draft_email(draft_id: str, email: str) -> dict:
+    d = get_draft(draft_id)
+    if not d:
+        raise KeyError(draft_id)
+    prospect = {**d["prospect"], "email": email}
+    with conn() as c:
+        c.execute("UPDATE drafts SET prospect=?, updated_at=? WHERE id=?",
+                  (json.dumps(prospect, ensure_ascii=False), now(), draft_id))
+        c.execute("INSERT INTO draft_history(draft_id, version, subject, body, action, actor, created_at) VALUES (?,?,?,?,?,?,?)",
+                  (draft_id, d["version"], d["subject"], d["body"], "recipient", "user", now()))
+    return get_draft(draft_id)
+
+
 def draft_history(draft_id: str) -> list[dict]:
     with conn() as c:
         rows = c.execute("SELECT version, action, actor, created_at, subject FROM draft_history WHERE draft_id=? ORDER BY id",
