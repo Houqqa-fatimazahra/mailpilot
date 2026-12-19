@@ -4,106 +4,195 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MailPilot — Prospection NovaFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --muted:#667085; --line:#e4e7ec; --accent:#1f6feb;
-          --ok:#12805c; --warn:#b54708; --bad:#b42318; --radius:10px; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
-  header { display:flex; align-items:center; gap:12px; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); }
-  header h1 { font-size:17px; margin:0; } header .sub { color:var(--muted); }
-  #status { margin-left:auto; font-size:12px; padding:3px 10px; border-radius:99px; background:#eef2f6; }
-  main { display:grid; grid-template-columns:300px 1fr 420px; gap:14px; padding:14px; height:calc(100vh - 54px); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px; overflow:auto; }
-  h2 { font-size:14px; margin:0 0 10px; }
-  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
-  input, textarea, select { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:7px; font:inherit; }
-  textarea { resize:vertical; }
-  button { font:inherit; padding:7px 12px; border-radius:7px; border:1px solid var(--line); background:#fff; cursor:pointer; }
-  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
-  button.ok { background:var(--ok); color:#fff; border-color:var(--ok); }
-  button.bad { color:var(--bad); }
-  button:disabled { opacity:.5; cursor:not-allowed; }
-  .row { display:flex; gap:8px; } .row > * { flex:1; }
-  #chat { display:flex; flex-direction:column; padding:0; }
-  #msgs { flex:1; overflow:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
-  .msg { max-width:80%; padding:9px 12px; border-radius:12px; white-space:pre-wrap; }
-  .msg.user { align-self:flex-end; background:var(--accent); color:#fff; }
-  .msg.bot { align-self:flex-start; background:#eef2f6; }
-  .msg.err { background:#fef3f2; color:var(--bad); }
-  .msg small { display:block; color:var(--muted); margin-top:4px; font-size:11px; }
-  #composer { display:flex; gap:8px; padding:12px; border-top:1px solid var(--line); }
-  .score { font-weight:600; padding:2px 8px; border-radius:99px; }
-  .score.good { background:#ecfdf3; color:var(--ok); } .score.mid { background:#fffaeb; color:var(--warn); } .score.low { background:#fef3f2; color:var(--bad); }
-  ul.issues { padding-left:18px; color:var(--warn); margin:6px 0; }
-  .pill { font-size:11px; padding:2px 8px; border-radius:99px; background:#eef2f6; }
-  .muted { color:var(--muted); font-size:12px; }
-  .tabs { display:flex; gap:6px; margin-bottom:10px; } .tabs button.active { background:#eef2f6; font-weight:600; }
-  dialog { border:1px solid var(--line); border-radius:var(--radius); width:420px; }
-  .typing { color:var(--muted); font-style:italic; }
-  @media (max-width: 1100px) { main { grid-template-columns:1fr; height:auto; } #chat { height:70vh; } }
+  :root{
+    --sable:#EDF0EC; --feuille:#FFFFFF; --ink:#1A2422; --muted:#5D6B67; --line:#D5DCD7;
+    --encre:#0E4A45; --encre-2:#0A3834; --encre-soft:#E2EEEB;
+    --safran:#B7790A; --safran-soft:#FBF1DC;
+    --ok:#1D7349; --ok-soft:#E3F2EA; --bad:#A8261D; --bad-soft:#FBE9E7;
+    --ui:"Schibsted Grotesk",system-ui,"Segoe UI",sans-serif;
+    --letter:"Source Serif 4",Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font:15px/1.5 var(--ui);background:var(--sable);color:var(--ink);display:flex;flex-direction:column}
+  :focus-visible{outline:3px solid var(--safran);outline-offset:2px}
+
+  /* ---------- barre du haut ---------- */
+  header{display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--encre);color:#fff;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .brand span{font-size:13px;color:#B9D3CE}
+  #status{margin-left:auto;font-size:13px;color:#DCEBE8;display:flex;align-items:center;gap:8px}
+  #status::before{content:"";width:9px;height:9px;border-radius:50%;background:#8FA9A4}
+  #status[data-state=ok]::before{background:#5FD39A}
+  #status[data-state=bad]::before{background:#FF8A7A}
+  header .ghost{background:transparent;color:#fff;border:1px solid #4E7F79}
+  header .ghost:hover{background:var(--encre-2)}
+
+  /* ---------- trois zones ---------- */
+  main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,300px) minmax(320px,1fr) minmax(380px,1.15fr);gap:0}
+  main>section{min-width:0;overflow:auto;padding:20px}
+  #prospect{background:var(--feuille);border-right:1px solid var(--line)}
+  #chat{display:flex;flex-direction:column;padding:0;background:var(--sable)}
+  #review{background:#E3E8E4;border-left:1px solid var(--line)}
+  h2{font-size:16px;font-weight:600;margin:0 0 4px}
+  .hint{font-size:13px;color:var(--muted);margin:0 0 14px}
+
+  /* ---------- formulaires ---------- */
+  label{display:block;font-size:13px;font-weight:500;color:var(--ink);margin:12px 0 4px}
+  label .req{color:var(--safran)}
+  input,textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+  input:focus,textarea:focus,select:focus{border-color:var(--encre);outline:none;box-shadow:0 0 0 3px var(--encre-soft)}
+  textarea{resize:vertical}
+  .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+  button{font:inherit;font-size:14px;font-weight:500;padding:9px 14px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:40px}
+  button:hover{border-color:#9DB0AA}
+  button.primary{background:var(--encre);color:#fff;border-color:var(--encre)}
+  button.primary:hover{background:var(--encre-2)}
+  button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+  button.bad{color:var(--bad);border-color:#E7BDB8}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .wide{width:100%}
+  details.batch{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+  details.batch summary{cursor:pointer;font-weight:600;font-size:14px}
+  .muted{color:var(--muted);font-size:13px}
+
+  /* ---------- conversation ---------- */
+  #msgs{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+  .msg{max-width:min(78%,560px);padding:10px 14px;border-radius:14px;white-space:pre-wrap;font-size:15px}
+  .msg.user{align-self:flex-end;background:var(--encre);color:#fff;border-bottom-right-radius:4px}
+  .msg.bot{align-self:flex-start;background:var(--feuille);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .msg.err{background:var(--bad-soft);border-color:#EFC7C2;color:var(--bad)}
+  .msg small{display:block;color:var(--muted);margin-top:6px;font-size:12px}
+  .msg.user small{color:#B9D3CE}
+  .typing{color:var(--muted);font-style:italic}
+  #composer{display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--line);background:var(--feuille)}
+  #composer input{flex:1}
+
+  /* ---------- relecture : le parcours de validation ---------- */
+  .tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid #C9D2CC}
+  .tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:8px 10px;min-height:0;color:var(--muted)}
+  .tabs button.active{color:var(--ink);border-bottom-color:var(--encre);font-weight:600}
+  ol.gate{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);counter-reset:g}
+  ol.gate li{counter-increment:g;position:relative;padding:28px 4px 0;text-align:center;font-size:13px;color:var(--muted)}
+  ol.gate li::before{content:counter(g);position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #B4C1BB;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted);z-index:1}
+  ol.gate li+li::after{content:"";position:absolute;top:11px;right:50%;width:100%;height:2px;background:#B4C1BB}
+  #draftBox[data-status=pending_review] .g1,
+  #draftBox[data-status=approved] .g2,
+  #draftBox[data-status=sent] .g3{color:var(--ink);font-weight:600}
+  #draftBox[data-status=pending_review] .g1::before{border-color:var(--safran);background:var(--safran);color:#fff}
+  #draftBox[data-status=approved] .g1::before,#draftBox[data-status=sent] .g1::before,#draftBox[data-status=sent] .g2::before{border-color:var(--encre);background:var(--encre);color:#fff}
+  #draftBox[data-status=approved] .g2::before{border-color:var(--ok);background:var(--ok);color:#fff}
+  #draftBox[data-status=sent] .g3::before{border-color:var(--ok);background:var(--ok);color:#fff}
+  #draftBox[data-status=approved] .g2::after,#draftBox[data-status=sent] .g2::after,#draftBox[data-status=sent] .g3::after{background:var(--encre)}
+  #draftBox[data-status=rejected] ol.gate{opacity:.5}
+
+  .checks{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .score{font-weight:600;font-size:13px;padding:4px 10px;border-radius:6px}
+  .score.good{background:var(--ok-soft);color:var(--ok)}.score.mid{background:var(--safran-soft);color:var(--safran)}.score.low{background:var(--bad-soft);color:var(--bad)}
+  .pill{font-size:12px;padding:3px 9px;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+  ul.issues{margin:6px 0 12px;padding:10px 12px 10px 28px;background:var(--safran-soft);border-radius:6px;color:#7A5206;font-size:13px}
+  ul.issues:empty{display:none}
+
+  /* la feuille : l'email tel que le prospect le recevra */
+  .sheet{background:var(--feuille);border:1px solid #CBD4CE;border-radius:4px;box-shadow:0 1px 0 #CBD4CE,0 10px 24px -18px rgba(14,74,69,.45)}
+  .sheet .head{padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
+  .sheet .head b{font-weight:500;color:var(--muted)}
+  .sheet .head span{color:var(--ink);overflow-wrap:anywhere}
+  .sheet .head input{border:0;padding:4px 0;font-weight:600;font-size:16px;border-radius:0}
+  .sheet .head input:focus{box-shadow:none;border-bottom:2px solid var(--encre)}
+  .sheet textarea{border:0;border-radius:0;padding:16px 18px;font-family:var(--letter);font-size:16px;line-height:1.65;min-height:320px;font-variant-numeric:lining-nums}
+  .sheet textarea:focus{box-shadow:inset 0 0 0 2px var(--encre-soft)}
+  #dSources{margin:10px 2px}
+  .decide{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+  #sendBtn{margin-top:8px}
+  details.hist{margin-top:14px}details.hist summary{cursor:pointer}
+  .empty{border:2px dashed #BCC8C2;border-radius:6px;padding:28px 20px;text-align:center;color:var(--muted)}
+  .empty strong{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+  #pane-list button{display:block;width:100%;text-align:left;margin-bottom:6px}
+
+  dialog{border:0;border-radius:8px;width:min(440px,92vw);padding:22px;box-shadow:0 20px 50px -20px rgba(0,0,0,.4)}
+  dialog::backdrop{background:rgba(10,40,37,.45)}
+
+  @media (max-width:1150px){
+    body{display:block}
+    main{grid-template-columns:1fr}
+    main>section{overflow:visible}
+    #prospect,#review{border:0}
+    #chat{height:70vh;border-block:1px solid var(--line)}
+    .msg{max-width:88%}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1>✉️ MailPilot</h1><span class="sub">Agent IA de prospection — NovaFlow Technologies</span>
-  <button onclick="document.getElementById('fb').showModal()">Signaler un problème</button>
-  <span id="status">…</span>
+  <div class="brand"><h1>MailPilot</h1><span>Emails de prospection NovaFlow, relus avant envoi</span></div>
+  <span id="status">Connexion…</span>
+  <button class="ghost" onclick="document.getElementById('fb').showModal()">Signaler un problème</button>
 </header>
 <main>
   <!-- Fiche prospect -->
-  <section class="card">
+  <section id="prospect">
     <h2>Fiche prospect</h2>
+    <p class="hint">Plus la fiche est précise, plus l'email est personnalisé.</p>
     <form id="pform">
-      <div class="row"><div><label>Prénom *</label><input name="first_name" required></div><div><label>Nom</label><input name="last_name"></div></div>
-      <label>Poste *</label><input name="role" required placeholder="ex. Directrice financière">
-      <label>Entreprise *</label><input name="company" required>
+      <div class="row"><div><label>Prénom <span class="req">*</span></label><input name="first_name" required></div><div><label>Nom</label><input name="last_name"></div></div>
+      <label>Poste <span class="req">*</span></label><input name="role" required placeholder="ex. Directrice financière">
+      <label>Entreprise <span class="req">*</span></label><input name="company" required>
       <label>Secteur</label>
       <select name="sector">
-        <option value="">—</option><option>Distribution et commerce</option><option>Transport et logistique</option>
+        <option value="">Non précisé</option><option>Distribution et commerce</option><option>Transport et logistique</option>
         <option>Industrie</option><option>Santé privée</option><option>Immobilier</option>
         <option>Services B2B et cabinets de conseil</option><option>Cabinets comptables</option>
       </select>
       <div class="row"><div><label>Ville</label><input name="city"></div><div><label>Langue</label><select name="language"><option value="fr">Français</option><option value="en">English</option></select></div></div>
       <label>Email du prospect</label><input name="email" type="email">
-      <label>Enjeux connus</label><input name="pain_points" placeholder="ex. retards de paiement">
+      <label>Besoin ou difficulté connus</label><input name="pain_points" placeholder="ex. retards de paiement">
       <label>Notes du commercial</label><textarea name="notes" rows="2"></textarea>
-      <p><button class="primary" type="submit" style="width:100%">Générer l'email</button></p>
+      <p><button class="primary wide" type="submit">Rédiger l'email</button></p>
     </form>
-    <h2 style="margin-top:16px">Lot CSV</h2>
-    <input type="file" id="csv" accept=".csv">
-    <p class="muted">Max 20 prospects. Modèle : data/prospects_sample.csv</p>
-    <button onclick="uploadCsv()" style="width:100%">Générer le lot</button>
+    <details class="batch">
+      <summary>Plusieurs prospects (fichier CSV)</summary>
+      <p class="muted">20 prospects au maximum. Modèle : data/prospects_sample.csv</p>
+      <input type="file" id="csv" accept=".csv">
+      <p><button onclick="uploadCsv()" class="wide">Rédiger les emails du fichier</button></p>
+    </details>
   </section>
 
-  <!-- Chat -->
-  <section class="card" id="chat">
-    <div id="msgs"></div>
+  <!-- Conversation -->
+  <section id="chat" aria-label="Conversation avec MailPilot">
+    <div id="msgs" aria-live="polite"></div>
     <form id="composer">
-      <input id="input" autocomplete="off" placeholder="Ex. « Rédige un email pour Salma Idrissi, DAF chez Atlas Transports, secteur transport »" maxlength="2000">
+      <input id="input" autocomplete="off" aria-label="Message" placeholder="Ex. « Raccourcis l'email » ou « Quel est le prix de NovaFlow CRM ? »" maxlength="2000">
       <button class="primary">Envoyer</button>
     </form>
   </section>
 
-  <!-- Revue -->
-  <section class="card">
-    <div class="tabs"><button id="tabDraft" class="active" onclick="showTab('draft')">Brouillon</button><button id="tabList" onclick="showTab('list')">Tous les brouillons</button><button id="tabStats" onclick="showTab('stats')">Indicateurs</button></div>
+  <!-- Relecture -->
+  <section id="review">
+    <div class="tabs" role="tablist"><button id="tabDraft" class="active" onclick="showTab('draft')">Relecture</button><button id="tabList" onclick="showTab('list')">Tous les brouillons</button><button id="tabStats" onclick="showTab('stats')">Indicateurs</button></div>
     <div id="pane-draft">
-      <p class="muted" id="noDraft">Aucun brouillon. Générez un email depuis la fiche ou le chat.</p>
+      <div class="empty" id="noDraft"><strong>Aucun email à relire</strong>Remplissez la fiche prospect ou décrivez le prospect dans la conversation.</div>
       <div id="draftBox" hidden>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span id="dScore" class="score"></span><span id="dStatus" class="pill"></span><span id="dVersion" class="pill"></span><span id="dProduct" class="pill"></span>
-        </div>
+        <ol class="gate" aria-label="Étapes avant envoi"><li class="g1">À relire</li><li class="g2">Validé par vous</li><li class="g3">Envoyé</li></ol>
+        <div class="checks"><span id="dScore" class="score"></span><span id="dStatus" class="pill"></span><span id="dVersion" class="pill"></span><span id="dProduct" class="pill"></span></div>
         <ul class="issues" id="dIssues"></ul>
-        <label>Objet</label><input id="dSubject">
-        <label>Corps</label><textarea id="dBody" rows="14"></textarea>
+        <div class="sheet">
+          <div class="head"><b>À</b><span id="dTo"></span><b>Objet</b><input id="dSubject" aria-label="Objet"></div>
+          <textarea id="dBody" rows="14" aria-label="Corps de l'email"></textarea>
+        </div>
         <p class="muted" id="dSources"></p>
-        <div class="row">
+        <div class="decide">
           <button onclick="saveEdit()">Enregistrer</button>
           <button class="ok" onclick="act('approve')">Valider</button>
           <button class="bad" onclick="act('reject')">Rejeter</button>
         </div>
-        <p><button class="primary" id="sendBtn" style="width:100%" onclick="act('send')">Envoyer l'email validé</button></p>
-        <details><summary class="muted">Historique des versions</summary><ul id="dHistory" class="muted"></ul></details>
+        <button class="primary wide" id="sendBtn" onclick="act('send')">Envoyer l'email validé</button>
+        <details class="hist"><summary class="muted">Historique des versions</summary><ul id="dHistory" class="muted"></ul></details>
       </div>
     </div>
     <div id="pane-list" hidden></div>
@@ -117,7 +206,7 @@
     <label>Type</label>
     <select id="fbKind"><option value="bug">Bug</option><option value="bad_answer">Réponse incorrecte</option><option value="suggestion">Suggestion</option><option value="other">Autre</option></select>
     <label>Description</label><textarea id="fbMsg" rows="4" required minlength="3"></textarea>
-    <p class="row"><button type="button" onclick="fb.close()">Annuler</button><button class="primary">Envoyer</button></p>
+    <p class="row"><button type="button" onclick="fb.close()">Annuler</button><button class="primary">Envoyer le signalement</button></p>
   </form>
 </dialog>
 
@@ -184,8 +273,10 @@ async function uploadCsv() {
 
 function showDraft(d) {
   current = d; $("noDraft").hidden = true; $("draftBox").hidden = false; showTab("draft");
+  $("draftBox").dataset.status = d.status;
+  $("dTo").textContent = [d.prospect?.first_name, d.prospect?.last_name].filter(Boolean).join(" ") + (d.prospect?.company ? " — " + d.prospect.company : "") + (d.prospect?.email ? " <" + d.prospect.email + ">" : "");
   const q = d.quality || {}; const s = q.score ?? 0;
-  $("dScore").textContent = `Qualité ${s}/100`; $("dScore").className = "score " + (s >= 80 ? "good" : s >= 60 ? "mid" : "low");
+  $("dScore").textContent = `Contrôle qualité ${s}/100`; $("dScore").className = "score " + (s >= 80 ? "good" : s >= 60 ? "mid" : "low");
   const labels = {pending_review: "À relire", approved: "Validé", rejected: "Rejeté", sent: "Envoyé"};
   $("dStatus").textContent = labels[d.status] || d.status; $("dVersion").textContent = "v" + d.version;
   $("dProduct").textContent = d.product || ""; $("dProduct").hidden = !d.product;
@@ -237,9 +328,9 @@ async function sendFeedback(e) {
 
 (async () => {
   try { const h = await api("/api/health"); const ok = h.llm.ok;
-    $("status").textContent = ok ? `● ${h.llm.provider} connecté · ${h.kb_chunks ?? 0} extraits indexés` : "● LLM indisponible";
-    $("status").style.color = ok ? "var(--ok)" : "var(--bad)";
-  } catch { $("status").textContent = "● API injoignable"; }
+    $("status").textContent = ok ? `Modèle prêt, ${h.kb_chunks ?? 0} extraits de la base` : "Modèle indisponible";
+    $("status").dataset.state = ok ? "ok" : "bad";
+  } catch { $("status").textContent = "Serveur injoignable"; $("status").dataset.state = "bad"; }
   addMsg("Bonjour ! Je rédige des emails de prospection personnalisés à partir de la base de connaissances NovaFlow. Remplissez la fiche à gauche, ou écrivez-moi. Tapez « aide » pour des exemples. Aucun email ne part sans votre validation.");
 })();
 </script>

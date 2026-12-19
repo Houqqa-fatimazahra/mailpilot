@@ -7,3 +7,6 @@ data/outbox/
 .pytest_cache/
 .venv/
 eval/human/
+demo_token.txt
+tunnel.log
+serveur.log
