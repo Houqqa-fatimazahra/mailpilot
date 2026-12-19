@@ -1,5 +1,20 @@
 # Journal des évolutions
 
+## Interface v5 — Design d'après la maquette de Fatima (19/12/2026)
+Nouvelle interface claire, construite à partir de la maquette fournie (bordeaux ; variante orange).
+- Design system (`static/theme.css`) : fond rosé très léger, cartes blanches, police Plus Jakarta Sans
+  (auto-hébergée, licence SIL OFL). Couleur d'accent bordeaux par défaut ou orange ; thème clair ou sombre.
+- Nouvelle page d'accueil (`static/home.css`) : « Transformez vos prospects en opportunités », avion en papier et
+  tuiles flottantes (SVG originaux), parcours du dernier email, emails récents, activité sur 7 ou 30 jours, assistant IA
+  (robot SVG original) relié au vrai copilote (`/api/chat`).
+- Navigation : Accueil, Espace IA (rédaction et relecture), Brouillons, Analyses, Connaissances (recherche dans la
+  base), Réglages.
+- Nouvelle page Réglages : thème, couleur, prénom, jeton d'accès, état du modèle et de la base, réindexation
+  (`POST /api/admin/reindex`).
+- Écarts volontaires avec la maquette : aucun chiffre inventé (« 248 emails », « 42 % de réponse ») ; le taux de
+  réponse est remplacé par la part d'emails validés, faute de données de réponses réelles. Pas de bouton « Watch
+  Demo » vidéo : « Voir un exemple » écrit un prospect d'exemple sous les yeux de l'utilisateur.
+
 ## Interface v4.2 — Couleurs « Bleu nuit » et accueil neutre (19/12/2026)
 - Couleurs : ciel bleu nuit, dégradé bleu → cyan électrique → turquoise (lumière des instruments d'un cockpit de nuit),
   à la place du violet, très répandu dans les produits d'IA. Changement limité aux jetons de couleur.

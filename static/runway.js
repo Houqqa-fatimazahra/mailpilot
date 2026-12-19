@@ -587,6 +587,8 @@
         waiting.innerHTML = n ? `<a href="#inbox"><b>${Number(n)}</b> email${n > 1 ? "s" : ""} attend${n > 1 ? "ent" : ""} votre relecture${icon("arrow")}</a>` : "";
         waiting.hidden = !n;
       },
+      /** Écrit un exemple sous les yeux de l'utilisateur (bouton « Voir un exemple » de l'accueil). */
+      demo(k = 0) { typeOut(EXAMPLES[k % EXAMPLES.length]); },
       /** Remplace la phrase (ex. profil LinkedIn collé) et relance l'analyse. */
       setText(t) { stopTyping(); overrides = {}; input.value = String(t || ""); prevText = input.value.trim(); update(); input.focus(); },
       get text() { return input.value; },
