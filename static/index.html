@@ -6,7 +6,7 @@
 <title>MailPilot — Prospection NovaFlow</title>
 <meta name="description" content="MailPilot rédige des emails de prospection à partir de la base NovaFlow, les contrôle et attend votre validation avant tout envoi.">
 <link rel="preload" href="/static/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/theme.css?v=2">
+<link rel="stylesheet" href="/static/theme.css?v=3">
 <script>
   // thème appliqué avant le premier rendu (pas de flash) : nuit par défaut, aube si choisie
   (function () { let t = null; try { t = localStorage.getItem("mp-theme"); } catch (e) {} document.documentElement.dataset.theme = t === "light" ? "light" : "dark"; })();
@@ -204,7 +204,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
       <div class="grow"></div>
       <button class="icon-btn round" type="button" id="themeBtn" aria-label="Changer de thème"><svg class="i"><use href="#i-sun"/></svg></button>
       <button class="icon-btn round" type="button" id="bellBtn" aria-label="Emails à relire"><svg class="i"><use href="#i-bell"/></svg><span class="bell-dot" id="bellDot" hidden></span></button>
-      <button class="me-btn" type="button" id="meBtn" aria-label="Votre prénom"><span class="me" id="meIni">F</span><svg class="i"><use href="#i-down"/></svg></button>
+      <button class="me-btn" type="button" id="meBtn" aria-label="Votre prénom"><span class="me" id="meIni"><svg class="i"><use href="#i-user"/></svg></span><svg class="i"><use href="#i-down"/></svg></button>
     </header>
     <!-- ================= STUDIO ================= -->
     <section class="view" id="view-studio" aria-label="Studio" data-stage="runway">
@@ -214,7 +214,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
           <section class="hero">
             <div class="hero-text">
               <span class="rw-eyebrow"><span class="live"></span>Votre copilote de prospection</span>
-              <h1 class="rw-q"><span id="hello">Bonsoir</span>, <span class="name" id="meName">Fatima</span> <span class="wave" aria-hidden="true">👋</span></h1>
+              <h1 class="rw-q"><span id="hello">Bonsoir</span><span id="meSep" hidden>, </span><span class="name" id="meName" hidden></span> <span class="wave" aria-hidden="true">👋</span></h1>
               <p class="rw-sub">Écrivons un email auquel votre prospect aura envie de répondre.</p>
               <div class="rw-field" id="rwField" data-halo="idle">
                 <div class="rw-spark" aria-hidden="true"><svg class="i"><use href="#i-spark"/></svg></div>
@@ -1128,15 +1128,17 @@ $("fbBtn").onclick = openFeedback;
    Accueil : salutation, prospects récents, chiffres (données réelles de l'API)
    ========================================================================= */
 const ME_KEY = "mp-name";
-function myName() { try { return localStorage.getItem(ME_KEY) || "Fatima"; } catch { return "Fatima"; } }
+// Aucun prénom par défaut : chaque personne peut ajouter le sien (enregistré dans son navigateur).
+function myName() { try { return localStorage.getItem(ME_KEY) || ""; } catch { return ""; } }
 function renderMe() {
   const n = myName(), h = new Date().getHours();
   $("hello").textContent = h >= 5 && h < 18 ? "Bonjour" : "Bonsoir";
-  $("meName").textContent = n; $("meIni").textContent = (n[0] || "?").toUpperCase();
+  $("meName").textContent = n; $("meName").hidden = !n; $("meSep").hidden = !n;
+  $("meIni").innerHTML = n ? esc(n[0].toUpperCase()) : icon("user");
 }
 $("meBtn").onclick = () => openModal(`<form class="modal" id="meForm"><div class="mi">${icon("user")}</div><h2>Votre prénom</h2>
-    <p class="lead">Utilisé seulement pour vous saluer sur l'accueil. Enregistré dans ce navigateur.</p>
-    <input class="nice" id="meIn" maxlength="30" value="${esc(myName())}" aria-label="Votre prénom">
+    <p class="lead">Facultatif. Utilisé seulement pour vous saluer sur l'accueil, et enregistré dans ce navigateur : chaque membre de l'équipe peut mettre le sien.</p>
+    <input class="nice" id="meIn" maxlength="30" value="${esc(myName())}" placeholder="Laisser vide pour un accueil neutre" aria-label="Votre prénom">
     <div class="acts"><button class="btn ghost" type="button" data-x>Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div></form>`, (sc) => {
   sc.querySelector("[data-x]").onclick = () => closeModal();
   sc.querySelector("#meForm").onsubmit = (e) => { e.preventDefault(); const v = sc.querySelector("#meIn").value.trim(); try { v ? localStorage.setItem(ME_KEY, v) : localStorage.removeItem(ME_KEY); } catch {} closeModal(); renderMe(); };
