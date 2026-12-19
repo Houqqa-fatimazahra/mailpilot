@@ -2,337 +2,1300 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MailPilot — Prospection NovaFlow</title>
+<meta name="description" content="MailPilot rédige des emails de prospection à partir de la base NovaFlow, les contrôle et attend votre validation avant tout envoi.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<script>
+  // thème appliqué avant le premier rendu (pas de flash)
+  try { const t = localStorage.getItem("mp-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <style>
-  :root{
-    --sable:#EDF0EC; --feuille:#FFFFFF; --ink:#1A2422; --muted:#5D6B67; --line:#D5DCD7;
-    --encre:#0E4A45; --encre-2:#0A3834; --encre-soft:#E2EEEB;
-    --safran:#B7790A; --safran-soft:#FBF1DC;
-    --ok:#1D7349; --ok-soft:#E3F2EA; --bad:#A8261D; --bad-soft:#FBE9E7;
-    --ui:"Schibsted Grotesk",system-ui,"Segoe UI",sans-serif;
-    --letter:"Source Serif 4",Georgia,serif;
+/* =========================================================================
+   Design system — MailPilot
+   Pin (encre) + Safran, porcelaine froide en clair, forêt de nuit en sombre.
+   ========================================================================= */
+:root{
+  --font:"Geist",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+
+  --bg:#F4F6F4; --bg-2:#EBEFEC; --surface:#FFFFFF; --surface-2:#F9FAF9; --elev:#FFFFFF;
+  --ink:#121C1A; --ink-2:#34423F; --muted:#6B7774; --faint:#9AA5A2;
+  --line:#E2E7E4; --line-2:#D3DAD6;
+  --pine:#0E5C52; --pine-2:#0A4A42; --pine-ink:#FFFFFF; --pine-soft:#E3F0EC; --pine-glow:rgba(14,92,82,.18);
+  --saffron:#C8870C; --saffron-soft:#FCF2DC; --saffron-ink:#7A5206;
+  --ok:#15805A; --ok-soft:#E2F3EA; --bad:#BE3A28; --bad-soft:#FBEAE6;
+  --paper:#FFFFFF; --paper-ink:#1D2522; --paper-line:#ECEFED;
+  --shadow-1:0 1px 2px rgba(16,30,27,.06),0 1px 1px rgba(16,30,27,.04);
+  --shadow-2:0 1px 2px rgba(16,30,27,.05),0 8px 24px -12px rgba(16,30,27,.18);
+  --shadow-3:0 2px 6px rgba(16,30,27,.06),0 24px 48px -20px rgba(16,30,27,.28);
+  --r-xs:6px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:22px;
+  --ease:cubic-bezier(.2,.8,.2,1); --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  --side:236px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme=light]){ --dark:1 } }
+:root[data-theme=dark]{ --dark:1 }
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#0B1211; --bg-2:#0F1817; --surface:#121B1A; --surface-2:#151F1E; --elev:#18232206;
+    --ink:#E7EEEC; --ink-2:#C2CDCA; --muted:#8C9C98; --faint:#5F6E6A;
+    --line:#1F2C2A; --line-2:#2A3936;
+    --pine:#3EC1A7; --pine-2:#5BD3BB; --pine-ink:#062420; --pine-soft:#14302B; --pine-glow:rgba(62,193,167,.22);
+    --saffron:#F0B54A; --saffron-soft:#2E2412; --saffron-ink:#F6CF83;
+    --ok:#4CC98C; --ok-soft:#12291F; --bad:#F07A66; --bad-soft:#2E1714;
+    --paper:#F4F1EA; --paper-ink:#1D2522; --paper-line:#E4DFD4;
+    --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 1px 2px rgba(0,0,0,.35),0 12px 28px -14px rgba(0,0,0,.6);
+    --shadow-3:0 2px 6px rgba(0,0,0,.4),0 30px 60px -24px rgba(0,0,0,.75);
+    color-scheme:dark;
   }
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{margin:0;font:15px/1.5 var(--ui);background:var(--sable);color:var(--ink);display:flex;flex-direction:column}
-  :focus-visible{outline:3px solid var(--safran);outline-offset:2px}
+}
+:root[data-theme=dark]{
+  --bg:#0B1211; --bg-2:#0F1817; --surface:#121B1A; --surface-2:#151F1E; --elev:#182322;
+  --ink:#E7EEEC; --ink-2:#C2CDCA; --muted:#8C9C98; --faint:#5F6E6A;
+  --line:#1F2C2A; --line-2:#2A3936;
+  --pine:#3EC1A7; --pine-2:#5BD3BB; --pine-ink:#062420; --pine-soft:#14302B; --pine-glow:rgba(62,193,167,.22);
+  --saffron:#F0B54A; --saffron-soft:#2E2412; --saffron-ink:#F6CF83;
+  --ok:#4CC98C; --ok-soft:#12291F; --bad:#F07A66; --bad-soft:#2E1714;
+  --paper:#F4F1EA; --paper-ink:#1D2522; --paper-line:#E4DFD4;
+  --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 1px 2px rgba(0,0,0,.35),0 12px 28px -14px rgba(0,0,0,.6);
+  --shadow-3:0 2px 6px rgba(0,0,0,.4),0 30px 60px -24px rgba(0,0,0,.75);
+  color-scheme:dark;
+}
 
-  /* ---------- barre du haut ---------- */
-  header{display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--encre);color:#fff;flex-wrap:wrap}
-  .brand{display:flex;align-items:baseline;gap:10px}
-  .brand h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
-  .brand span{font-size:13px;color:#B9D3CE}
-  #status{margin-left:auto;font-size:13px;color:#DCEBE8;display:flex;align-items:center;gap:8px}
-  #status::before{content:"";width:9px;height:9px;border-radius:50%;background:#8FA9A4}
-  #status[data-state=ok]::before{background:#5FD39A}
-  #status[data-state=bad]::before{background:#FF8A7A}
-  header .ghost{background:transparent;color:#fff;border:1px solid #4E7F79}
-  header .ghost:hover{background:var(--encre-2)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow:hidden;font-feature-settings:"ss01","cv11"}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--pine);outline-offset:2px;border-radius:6px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+::selection{background:var(--pine-soft)}
 
-  /* ---------- trois zones ---------- */
-  main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,300px) minmax(320px,1fr) minmax(380px,1.15fr);gap:0}
-  main>section{min-width:0;overflow:auto;padding:20px}
-  #prospect{background:var(--feuille);border-right:1px solid var(--line)}
-  #chat{display:flex;flex-direction:column;padding:0;background:var(--sable)}
-  #review{background:#E3E8E4;border-left:1px solid var(--line)}
-  h2{font-size:16px;font-weight:600;margin:0 0 4px}
-  .hint{font-size:13px;color:var(--muted);margin:0 0 14px}
+/* ---------- coque ---------- */
+.app{display:grid;grid-template-columns:var(--side) 1fr;height:100dvh}
+.side{display:flex;flex-direction:column;gap:6px;padding:16px 12px;border-right:1px solid var(--line);background:var(--bg)}
+.logo{display:flex;align-items:center;gap:10px;padding:6px 8px 18px}
+.logo b{font-size:16.5px;font-weight:650;letter-spacing:-.02em}
+.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:450;margin-top:-2px}
+.mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(145deg,var(--pine),var(--pine-2));display:grid;place-items:center;box-shadow:0 6px 14px -6px var(--pine-glow),inset 0 1px 0 rgba(255,255,255,.18)}
+.mark svg{width:18px;height:18px;stroke:var(--pine-ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav a{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:var(--r-sm);color:var(--ink-2);text-decoration:none;font-weight:500;position:relative;transition:background .18s var(--ease),color .18s}
+.nav a:hover{background:var(--bg-2);color:var(--ink)}
+.nav a[aria-current=page]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-1)}
+.nav a[aria-current=page] svg{color:var(--pine)}
+.nav .count{margin-left:auto;font-size:11.5px;font-weight:600;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;background:var(--saffron-soft);color:var(--saffron-ink)}
+.nav .count:empty{display:none}
+.side-sep{height:1px;background:var(--line);margin:10px 6px}
+.cmdk-btn{white-space:nowrap;display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--muted);background:var(--surface);transition:border-color .18s,color .18s;width:100%;text-align:left}
+.cmdk-btn:hover{border-color:var(--line-2);color:var(--ink)}
+kbd{font:500 11px/1 var(--font);padding:3px 6px;border-radius:5px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--muted);margin-left:auto}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.health{display:flex;align-items:center;gap:9px;padding:10px;border-radius:var(--r-sm);font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none;position:relative}
+.dot[data-s=ok]{background:var(--ok)} .dot[data-s=ok]::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--ok);opacity:0;animation:ping 2.4s var(--ease) infinite}
+.dot[data-s=bad]{background:var(--bad)}
+@keyframes ping{0%{transform:scale(.6);opacity:.6}80%,100%{transform:scale(1.4);opacity:0}}
+.side-row{display:flex;gap:6px}
+.icon-btn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:var(--r-sm);color:var(--muted);transition:background .18s,color .18s,transform .12s}
+.icon-btn:hover{background:var(--bg-2);color:var(--ink)} .icon-btn:active{transform:scale(.94)}
+.side-row .ghost{flex:1;justify-content:flex-start}
 
-  /* ---------- formulaires ---------- */
-  label{display:block;font-size:13px;font-weight:500;color:var(--ink);margin:12px 0 4px}
-  label .req{color:var(--safran)}
-  input,textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
-  input:focus,textarea:focus,select:focus{border-color:var(--encre);outline:none;box-shadow:0 0 0 3px var(--encre-soft)}
-  textarea{resize:vertical}
-  .row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
-  button{font:inherit;font-size:14px;font-weight:500;padding:9px 14px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:40px}
-  button:hover{border-color:#9DB0AA}
-  button.primary{background:var(--encre);color:#fff;border-color:var(--encre)}
-  button.primary:hover{background:var(--encre-2)}
-  button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
-  button.bad{color:var(--bad);border-color:#E7BDB8}
-  button:disabled{opacity:.45;cursor:not-allowed}
-  .wide{width:100%}
-  details.batch{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
-  details.batch summary{cursor:pointer;font-weight:600;font-size:14px}
-  .muted{color:var(--muted);font-size:13px}
+.main{overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.view{flex:1;min-height:0;display:none;animation:viewIn .35s var(--ease)}
+.view.on{display:flex;flex-direction:column}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.topbar{display:flex;align-items:center;gap:14px;padding:18px 28px 14px}
+.topbar h1{margin:0;font-size:21px;font-weight:650;letter-spacing:-.025em}
+.topbar p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.topbar .grow{flex:1}
 
-  /* ---------- conversation ---------- */
-  #msgs{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
-  .msg{max-width:min(78%,560px);padding:10px 14px;border-radius:14px;white-space:pre-wrap;font-size:15px}
-  .msg.user{align-self:flex-end;background:var(--encre);color:#fff;border-bottom-right-radius:4px}
-  .msg.bot{align-self:flex-start;background:var(--feuille);border:1px solid var(--line);border-bottom-left-radius:4px}
-  .msg.err{background:var(--bad-soft);border-color:#EFC7C2;color:var(--bad)}
-  .msg small{display:block;color:var(--muted);margin-top:6px;font-size:12px}
-  .msg.user small{color:#B9D3CE}
-  .typing{color:var(--muted);font-style:italic}
-  #composer{display:flex;gap:8px;padding:14px 20px;border-top:1px solid var(--line);background:var(--feuille)}
-  #composer input{flex:1}
+/* ---------- boutons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 15px;border-radius:var(--r-sm);font-weight:550;font-size:14px;white-space:nowrap;transition:transform .12s var(--ease),background .18s,box-shadow .18s,border-color .18s,color .18s,opacity .18s;user-select:none}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.primary{background:var(--pine);color:var(--pine-ink);box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 6px 16px -8px var(--pine-glow)}
+.btn.primary:hover:not(:disabled){background:var(--pine-2);box-shadow:0 1px 0 rgba(255,255,255,.14) inset,0 10px 22px -8px var(--pine-glow)}
+.btn.ghost{color:var(--ink-2)} .btn.ghost:hover:not(:disabled){background:var(--bg-2);color:var(--ink)}
+.btn.line{border:1px solid var(--line-2);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-1)}
+.btn.line:hover:not(:disabled){border-color:var(--faint)}
+.btn.danger{color:var(--bad)} .btn.danger:hover:not(:disabled){background:var(--bad-soft)}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.lg{height:44px;padding:0 20px;font-size:15px;border-radius:10px}
+.btn.wide{width:100%}
+.btn .k{font-size:11px;opacity:.7;font-weight:500;margin-left:4px}
 
-  /* ---------- relecture : le parcours de validation ---------- */
-  .tabs{display:flex;gap:4px;margin-bottom:16px;border-bottom:1px solid #C9D2CC}
-  .tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:8px 10px;min-height:0;color:var(--muted)}
-  .tabs button.active{color:var(--ink);border-bottom-color:var(--encre);font-weight:600}
-  ol.gate{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);counter-reset:g}
-  ol.gate li{counter-increment:g;position:relative;padding:28px 4px 0;text-align:center;font-size:13px;color:var(--muted)}
-  ol.gate li::before{content:counter(g);position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #B4C1BB;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--muted);z-index:1}
-  ol.gate li+li::after{content:"";position:absolute;top:11px;right:50%;width:100%;height:2px;background:#B4C1BB}
-  #draftBox[data-status=pending_review] .g1,
-  #draftBox[data-status=approved] .g2,
-  #draftBox[data-status=sent] .g3{color:var(--ink);font-weight:600}
-  #draftBox[data-status=pending_review] .g1::before{border-color:var(--safran);background:var(--safran);color:#fff}
-  #draftBox[data-status=approved] .g1::before,#draftBox[data-status=sent] .g1::before,#draftBox[data-status=sent] .g2::before{border-color:var(--encre);background:var(--encre);color:#fff}
-  #draftBox[data-status=approved] .g2::before{border-color:var(--ok);background:var(--ok);color:#fff}
-  #draftBox[data-status=sent] .g3::before{border-color:var(--ok);background:var(--ok);color:#fff}
-  #draftBox[data-status=approved] .g2::after,#draftBox[data-status=sent] .g2::after,#draftBox[data-status=sent] .g3::after{background:var(--encre)}
-  #draftBox[data-status=rejected] ol.gate{opacity:.5}
+/* ---------- STUDIO ---------- */
+.studio{flex:1;min-height:0;display:grid;grid-template-columns:340px minmax(320px,1fr) minmax(440px,1.25fr);gap:14px;padding:0 14px 14px 14px}
+.pane{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-1);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pane-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.pane-head h2{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.pane-head .sub{color:var(--muted);font-size:12.5px;margin-left:auto}
+.pane-body{flex:1;overflow:auto;padding:18px}
+.seg-panes{display:none}
 
-  .checks{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
-  .score{font-weight:600;font-size:13px;padding:4px 10px;border-radius:6px}
-  .score.good{background:var(--ok-soft);color:var(--ok)}.score.mid{background:var(--safran-soft);color:var(--safran)}.score.low{background:var(--bad-soft);color:var(--bad)}
-  .pill{font-size:12px;padding:3px 9px;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--muted)}
-  ul.issues{margin:6px 0 12px;padding:10px 12px 10px 28px;background:var(--safran-soft);border-radius:6px;color:#7A5206;font-size:13px}
-  ul.issues:empty{display:none}
+/* -- brief -- */
+.field{position:relative;margin-bottom:12px}
+.field input,.field textarea{width:100%;height:50px;padding:20px 13px 6px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2);transition:border-color .18s,box-shadow .18s,background .18s;font-size:15px;outline:0}
+.field textarea{height:auto;min-height:76px;resize:vertical;padding-top:24px;line-height:1.45}
+.field label{position:absolute;left:14px;top:15px;color:var(--muted);font-size:14.5px;pointer-events:none;transform-origin:left top;transition:transform .2s var(--ease),color .2s,top .2s var(--ease)}
+.field input:focus,.field textarea:focus{border-color:var(--pine);background:var(--surface);box-shadow:0 0 0 4px var(--pine-glow)}
+.field input:focus+label,.field input:not(:placeholder-shown)+label,.field textarea:focus+label,.field textarea:not(:placeholder-shown)+label{top:7px;transform:scale(.78);color:var(--muted)}
+.field input:focus+label,.field textarea:focus+label{color:var(--pine)}
+.field .req{color:var(--saffron)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.group-label{font-size:12.5px;font-weight:550;color:var(--ink-2);margin:16px 0 8px;display:flex;align-items:center;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid var(--line-2);font-size:13px;color:var(--ink-2);background:var(--surface);transition:all .18s var(--ease)}
+.chip:hover span{border-color:var(--faint)}
+.chip input:checked+span{background:var(--pine-soft);border-color:var(--pine);color:var(--ink);font-weight:550}
+.chip input:focus-visible+span{outline:2px solid var(--pine);outline-offset:2px}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--bg-2);gap:2px}
+.seg label,.seg button{position:relative;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:550;color:var(--muted);cursor:pointer;transition:color .18s}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg label:has(input:checked),.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-1)}
+details.more{margin-top:6px;border-top:1px solid var(--line);padding-top:12px}
+details.more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:550;color:var(--ink-2);padding:4px 0 10px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary svg{transition:transform .2s var(--ease)}
+details.more[open]>summary svg{transform:rotate(90deg)}
+.brief-foot{padding:14px 18px;border-top:1px solid var(--line);background:var(--surface)}
+.drop{margin-top:18px;border:1.5px dashed var(--line-2);border-radius:var(--r-md);padding:18px;text-align:center;color:var(--muted);transition:all .2s var(--ease);cursor:pointer;position:relative}
+.drop:hover,.drop.over{border-color:var(--pine);background:var(--pine-soft);color:var(--ink)}
+.drop.over{transform:scale(1.01)}
+.drop svg.big{width:26px;height:26px;margin:0 auto 6px;display:block;color:var(--pine)}
+.drop b{display:block;color:var(--ink);font-weight:550;font-size:13.5px}
+.drop small{font-size:12px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file-card{display:none;margin-top:10px;padding:12px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface-2);text-align:left}
+.file-card.on{display:block;animation:pop .3s var(--ease)}
+.file-card .row{display:flex;align-items:center;gap:10px}
+.file-card .meta{flex:1;font-size:13px}.file-card .meta b{display:block;font-weight:550;color:var(--ink)}
+.progress{height:4px;border-radius:4px;background:var(--bg-2);overflow:hidden;margin-top:10px;display:none}
+.progress.on{display:block}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pine),var(--saffron));border-radius:4px;transition:width .4s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
 
-  /* la feuille : l'email tel que le prospect le recevra */
-  .sheet{background:var(--feuille);border:1px solid #CBD4CE;border-radius:4px;box-shadow:0 1px 0 #CBD4CE,0 10px 24px -18px rgba(14,74,69,.45)}
-  .sheet .head{padding:12px 18px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center}
-  .sheet .head b{font-weight:500;color:var(--muted)}
-  .sheet .head span{color:var(--ink);overflow-wrap:anywhere}
-  .sheet .head input{border:0;padding:4px 0;font-weight:600;font-size:16px;border-radius:0}
-  .sheet .head input:focus{box-shadow:none;border-bottom:2px solid var(--encre)}
-  .sheet textarea{border:0;border-radius:0;padding:16px 18px;font-family:var(--letter);font-size:16px;line-height:1.65;min-height:320px;font-variant-numeric:lining-nums}
-  .sheet textarea:focus{box-shadow:inset 0 0 0 2px var(--encre-soft)}
-  #dSources{margin:10px 2px}
-  .decide{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
-  #sendBtn{margin-top:8px}
-  details.hist{margin-top:14px}details.hist summary{cursor:pointer}
-  .empty{border:2px dashed #BCC8C2;border-radius:6px;padding:28px 20px;text-align:center;color:var(--muted)}
-  .empty strong{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
-  #pane-list button{display:block;width:100%;text-align:left;margin-bottom:6px}
+/* -- copilote -- */
+#msgs{flex:1;overflow:auto;padding:20px 18px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.m{display:flex;gap:10px;max-width:92%;animation:msgIn .32s var(--ease)}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.m .av{width:28px;height:28px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:12px;font-weight:650}
+.m.bot .av{background:linear-gradient(145deg,var(--pine),var(--pine-2))}
+.m.bot .av svg{width:15px;height:15px;stroke:var(--pine-ink)}
+.m .bubble{padding:10px 14px;border-radius:14px;white-space:pre-wrap;line-height:1.55;font-size:14.5px}
+.m.bot .bubble{background:var(--surface-2);border:1px solid var(--line);border-top-left-radius:5px;color:var(--ink)}
+.m.user{align-self:flex-end;flex-direction:row-reverse}
+.m.user .bubble{background:var(--pine);color:var(--pine-ink);border-top-right-radius:5px}
+.m.err .bubble{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
+.m .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;padding:3px 8px;border-radius:6px;background:var(--bg-2);color:var(--muted)}
+.tag svg{width:12px;height:12px}
+.m.user .tag{background:rgba(255,255,255,.14);color:inherit}
+.thinking .bubble{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.dots{display:inline-flex;gap:4px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--pine);animation:bounce 1.2s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-4px);opacity:1}}
+.suggest{display:flex;gap:6px;overflow-x:auto;padding:0 18px 10px;scrollbar-width:none}
+.suggest::-webkit-scrollbar{display:none}
+.sugg{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-size:12.5px;color:var(--ink-2);transition:all .18s var(--ease)}
+.sugg:hover:not(:disabled){border-color:var(--pine);color:var(--ink);transform:translateY(-1px)}
+.sugg:disabled{opacity:.4;cursor:not-allowed}
+.sugg svg{width:13px;height:13px;color:var(--pine)}
+.composer{margin:0 14px 14px;border:1px solid var(--line-2);border-radius:14px;background:var(--surface-2);display:flex;align-items:flex-end;gap:8px;padding:8px 8px 8px 14px;transition:border-color .18s,box-shadow .18s}
+.composer:focus-within{border-color:var(--pine);box-shadow:0 0 0 4px var(--pine-glow);background:var(--surface)}
+.composer textarea{flex:1;border:0;background:transparent;resize:none;outline:0;font-size:14.5px;line-height:1.5;max-height:140px;padding:6px 0}
+.send{width:36px;height:36px;border-radius:10px;background:var(--pine);color:var(--pine-ink);display:grid;place-items:center;transition:transform .12s,opacity .18s,background .18s}
+.send:hover{background:var(--pine-2)} .send:active{transform:scale(.92)} .send:disabled{opacity:.35}
+.send svg{stroke:var(--pine-ink)}
 
-  dialog{border:0;border-radius:8px;width:min(440px,92vw);padding:22px;box-shadow:0 20px 50px -20px rgba(0,0,0,.4)}
-  dialog::backdrop{background:rgba(10,40,37,.45)}
+/* -- relecture -- */
+.review{position:relative}
+.review .pane-body{padding:0;display:flex;flex-direction:column;background:var(--bg-2)}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:36px 28px;gap:6px}
+.empty h3{margin:14px 0 2px;font-size:17px;font-weight:600;letter-spacing:-.015em}
+.empty p{margin:0;color:var(--muted);max-width:340px}
+.illu{width:148px;height:112px}
+.illu .float{animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.starters{display:grid;gap:8px;margin-top:20px;width:100%;max-width:360px}
+.starter{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line);text-align:left;transition:all .2s var(--ease);box-shadow:var(--shadow-1)}
+.starter:hover{border-color:var(--pine);transform:translateY(-2px);box-shadow:var(--shadow-2)}
+.starter .ini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:650;flex:none}
+.starter b{display:block;font-weight:550;font-size:13.5px}
+.starter small{color:var(--muted);font-size:12px}
+.starter svg{margin-left:auto;color:var(--faint)}
 
-  @media (max-width:1150px){
-    body{display:block}
-    main{grid-template-columns:1fr}
-    main>section{overflow:visible}
-    #prospect,#review{border:0}
-    #chat{height:70vh;border-block:1px solid var(--line)}
-    .msg{max-width:88%}
-  }
-  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#rvDraft{display:flex;flex-direction:column;flex:1;min-height:0}
+.rv-top{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--surface)}
+.steps{display:flex;align-items:center;gap:0;flex:1}
+.step{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:550;color:var(--faint);white-space:nowrap}
+.step .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line-2);font-size:11px;transition:all .35s var(--ease);background:var(--surface)}
+.step .n svg{width:12px;height:12px;stroke-width:2.6;display:none}
+.bar{flex:1;height:2px;min-width:14px;margin:0 8px;background:var(--line-2);border-radius:2px;position:relative;overflow:hidden}
+.bar::after{content:"";position:absolute;inset:0;background:var(--pine);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.step.cur{color:var(--ink)} .step.cur .n{border-color:var(--saffron);background:var(--saffron);color:#fff;box-shadow:0 0 0 4px var(--saffron-soft)}
+.step.done{color:var(--ink-2)} .step.done .n{border-color:var(--pine);background:var(--pine);color:var(--pine-ink)}
+.step.done .n span{display:none} .step.done .n svg{display:block;stroke:var(--pine-ink)}
+.bar.done::after{transform:scaleX(1)}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.status-pill[data-s=pending_review]{background:var(--saffron-soft);color:var(--saffron-ink)}
+.status-pill[data-s=approved]{background:var(--ok-soft);color:var(--ok)}
+.status-pill[data-s=sent]{background:var(--pine-soft);color:var(--pine)}
+.status-pill[data-s=rejected]{background:var(--bad-soft);color:var(--bad)}
+.status-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+
+.rv-scroll{flex:1;overflow:auto;padding:22px 22px 120px}
+.qc{display:flex;gap:16px;align-items:center;padding:14px 16px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line);margin-bottom:16px;box-shadow:var(--shadow-1)}
+.ring{width:56px;height:56px;flex:none;position:relative}
+.ring svg{width:56px;height:56px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .track{stroke:var(--bg-2)}
+.ring .val{stroke:var(--ok);stroke-linecap:round;transition:stroke-dashoffset 1s var(--ease),stroke .3s}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.qc-txt{flex:1}
+.qc-txt b{display:block;font-weight:600;font-size:14px}
+.qc-txt span{color:var(--muted);font-size:12.5px}
+.issues{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.issues li{display:flex;gap:8px;font-size:12.5px;color:var(--saffron-ink);background:var(--saffron-soft);padding:7px 10px;border-radius:8px;line-height:1.4}
+.issues li svg{width:14px;height:14px;margin-top:2px;color:var(--saffron)}
+
+/* le client mail */
+.mail{background:var(--paper);color:var(--paper-ink);border-radius:var(--r-lg);box-shadow:var(--shadow-3);position:relative;overflow:hidden;transition:transform .5s var(--ease),opacity .5s var(--ease),box-shadow .3s;border:1px solid var(--paper-line)}
+.mail-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--paper-line);background:color-mix(in srgb,var(--paper) 92%,#0E5C52 8%)}
+.mail-bar .btn{height:32px;padding:0 11px;font-size:13px;color:#34423F}
+.mail-bar .btn:hover{background:rgba(14,92,82,.08)}
+.mail-bar .sp{flex:1}
+.mail-bar .ver{font-size:12px;color:#6B7774}
+.mail-head{padding:22px 28px 16px}
+.mail-subject{font:600 22px/1.25 var(--font);letter-spacing:-.02em;margin:0 0 16px;color:#121C1A}
+.mail-subject[contenteditable=true],.mail-body[contenteditable=true]{outline:0;border-radius:6px;box-shadow:0 0 0 2px rgba(14,92,82,.25);background:rgba(14,92,82,.03)}
+.who{display:flex;align-items:center;gap:12px}
+.who .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:13.5px;color:#fff;background:linear-gradient(145deg,#0E5C52,#0A4A42);flex:none}
+.who .l{flex:1;font-size:13px;line-height:1.4;color:#6B7774}
+.who .l b{color:#121C1A;font-weight:600;font-size:14px}
+.who .l span{display:block}
+.who time{font-size:12px;color:#9AA5A2}
+.mail-body{padding:6px 28px 30px;font:400 17.5px/1.72 var(--serif);color:#1D2522;font-variant-numeric:lining-nums;white-space:pre-wrap;min-height:260px}
+.mail-body p{margin:0 0 1em}
+.mail-foot{display:flex;flex-wrap:wrap;gap:6px;padding:14px 28px 20px;border-top:1px dashed var(--paper-line)}
+.mail-foot .tag{background:rgba(14,92,82,.07);color:#34423F}
+.stamp{position:absolute;right:28px;bottom:66px;padding:8px 16px;border:3px solid var(--ok);color:var(--ok);border-radius:10px;font:700 18px/1 var(--font);letter-spacing:.06em;transform:rotate(-12deg) scale(2.2);opacity:0;pointer-events:none;mix-blend-mode:multiply}
+.stamp.on{animation:stamp .55s var(--ease-spring) forwards}
+.stamp.sent{border-color:#0E5C52;color:#0E5C52}
+@keyframes stamp{0%{opacity:0;transform:rotate(-12deg) scale(2.2)}60%{opacity:.95;transform:rotate(-12deg) scale(.94)}100%{opacity:.88;transform:rotate(-12deg) scale(1)}}
+.mail.rejected{opacity:.6;filter:grayscale(.6)}
+.mail.flyaway{animation:fly .9s var(--ease) forwards}
+@keyframes fly{0%{transform:none}35%{transform:translateY(8px) scale(.98)}100%{transform:translateY(-60px) scale(.94) rotate(-1deg);opacity:0}}
+.sent-card{display:none;text-align:center;padding:40px 20px;animation:pop .5s var(--ease)}
+.sent-card.on{display:block}
+.sent-card .badge{width:64px;height:64px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:var(--pine-soft);color:var(--pine)}
+.sent-card .badge svg{width:30px;height:30px}
+.sent-card h3{margin:0 0 4px;font-size:18px;font-weight:600}
+.sent-card p{margin:0 0 16px;color:var(--muted)}
+
+.history{margin-top:18px}
+.history summary{cursor:pointer;font-size:13px;font-weight:550;color:var(--ink-2);display:flex;align-items:center;gap:8px;list-style:none}
+.history summary::-webkit-details-marker{display:none}
+.tl{list-style:none;margin:12px 0 0;padding:0 0 0 6px}
+.tl li{position:relative;padding:0 0 14px 22px;font-size:13px;color:var(--ink-2)}
+.tl li::before{content:"";position:absolute;left:0;top:5px;width:9px;height:9px;border-radius:50%;background:var(--surface);border:2px solid var(--pine)}
+.tl li::after{content:"";position:absolute;left:4.5px;top:16px;bottom:0;width:1.5px;background:var(--line-2)}
+.tl li:last-child::after{display:none}
+.tl time{display:block;font-size:12px;color:var(--muted)}
+
+.actionbar{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:8px;align-items:center;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--line);box-shadow:var(--shadow-3);transform:translateY(140%);transition:transform .45s var(--ease)}
+.actionbar.on{transform:none}
+.actionbar .sp{flex:1}
+.actionbar .hint{font-size:12.5px;color:var(--muted);padding-left:6px}
+
+.skel{padding:22px}
+.skel .mail{padding:28px}
+.sk{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--paper-line) 0%,color-mix(in srgb,var(--paper-line) 40%,#fff) 50%,var(--paper-line) 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite;margin-bottom:12px}
+@keyframes shimmer{to{background-position:-200% 0}}
+.phases{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px}
+.phases li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--faint);transition:color .3s}
+.phases li .pi{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;flex:none}
+.phases li.now{color:var(--ink)} .phases li.now .pi{border-color:var(--pine);border-top-color:transparent;animation:spin .8s linear infinite}
+.phases li.ok{color:var(--ink-2)} .phases li.ok .pi{background:var(--pine);border-color:var(--pine)}
+.phases li.ok .pi::after{content:"";width:8px;height:4px;border:2px solid var(--pine-ink);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- BOÎTE D'ENVOI ---------- */
+.wrap{flex:1;overflow:auto;padding:0 28px 28px}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--surface);flex:1;max-width:340px;transition:border-color .18s,box-shadow .18s}
+.search:focus-within{border-color:var(--pine);box-shadow:0 0 0 4px var(--pine-glow)}
+.search input{border:0;outline:0;background:transparent;flex:1}
+.search svg{color:var(--muted)}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-1);overflow:hidden}
+.li{display:grid;grid-template-columns:40px minmax(0,1.1fr) minmax(0,2fr) auto auto 70px;align-items:center;gap:14px;padding:13px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s;animation:pop .3s var(--ease) both;width:100%;text-align:left}
+.li:last-child{border-bottom:0}
+.li:hover{background:var(--surface-2)}
+.li .ini{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:650}
+.li .who2 b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .who2 small{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.li .subj{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.li .subj span{color:var(--muted)}
+.li .sc{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.mini-ring{width:16px;height:16px}
+.li time{font-size:12.5px;color:var(--muted);text-align:right}
+
+/* ---------- TABLEAU DE BORD ---------- */
+.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.w{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-1);padding:18px;position:relative;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s;animation:pop .45s var(--ease) both}
+.w:hover{box-shadow:var(--shadow-2)}
+.w h3{margin:0;font-size:13px;font-weight:550;color:var(--muted);display:flex;align-items:center;gap:7px}
+.w h3 svg{width:15px;height:15px}
+.kpi{grid-column:span 3}
+.kpi .big{font-size:32px;font-weight:650;letter-spacing:-.035em;margin:10px 0 2px;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .big small{font-size:15px;color:var(--muted);font-weight:500;margin-left:3px;letter-spacing:0}
+.kpi .foot{font-size:12.5px;color:var(--muted)}
+.spark{position:absolute;right:14px;bottom:14px;width:96px;height:36px;opacity:.95}
+.spark path.l{fill:none;stroke:var(--pine);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.spark path.a{fill:url(#gPine);opacity:.35}
+.chart-w{grid-column:span 8}
+.donut-w{grid-column:span 4}
+.feed-w{grid-column:span 7}
+.quick-w{grid-column:span 5}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:170px;margin-top:18px;padding-bottom:22px;position:relative}
+.bars .col{flex:1;display:flex;flex-direction:column-reverse;gap:2px;position:relative;height:100%;justify-content:flex-start}
+.bars .seg2{border-radius:4px;transform-origin:bottom;animation:grow .7s var(--ease) both}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.bars .col span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--faint);white-space:nowrap}
+.bars .col:hover .tip{opacity:1;transform:translate(-50%,-4px)}
+.tip{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translate(-50%,0);background:var(--ink);color:var(--bg);font-size:11.5px;padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:all .18s;pointer-events:none;z-index:2}
+.gridlines{position:absolute;inset:0 0 22px 0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.gridlines i{height:1px;background:var(--line)}
+.donut{display:flex;align-items:center;gap:18px;margin-top:14px}
+.donut svg{width:132px;height:132px;transform:rotate(-90deg);flex:none}
+.donut circle{fill:none;stroke-width:16;transition:stroke-dasharray 1s var(--ease)}
+.donut .c{position:relative}
+.donut .c b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:650;letter-spacing:-.03em;line-height:1}
+.donut .c b small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;letter-spacing:0;margin-top:3px}
+.dl{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:13px;flex:1}
+.dl li{display:flex;align-items:center;gap:8px}
+.dl li i{width:9px;height:9px;border-radius:3px}
+.dl li b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+.feed{list-style:none;padding:0;margin:14px 0 0}
+.feed li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center;animation:pop .3s var(--ease) both}
+.feed li:last-child{border-bottom:0}
+.feed .fi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+.feed .fi svg{width:15px;height:15px}
+.feed .tx{flex:1;font-size:13.5px;line-height:1.4}
+.feed .tx span{color:var(--muted)}
+.feed time{font-size:12px;color:var(--muted);white-space:nowrap}
+.qa{display:grid;gap:8px;margin-top:14px}
+.qa button{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface-2);text-align:left;transition:all .2s var(--ease)}
+.qa button:hover{border-color:var(--pine);background:var(--surface);transform:translateX(3px)}
+.qa .qi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--pine-soft);color:var(--pine);flex:none}
+.qa b{display:block;font-weight:550;font-size:13.5px}
+.qa small{color:var(--muted);font-size:12px}
+.qa kbd{margin-left:auto}
+.sys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.sys div{padding:10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.sys b{display:block;font-size:18px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sys small{color:var(--muted);font-size:11.5px}
+
+/* ---------- surcouches ---------- */
+.scrim{position:fixed;inset:0;background:rgba(6,20,18,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;z-index:50;align-items:flex-start;justify-content:center;padding:12vh 16px 16px;animation:fade .2s var(--ease)}
+.scrim.on{display:flex}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{width:min(460px,100%);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-3);padding:22px;animation:modalIn .28s var(--ease-spring)}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.modal h2{margin:0 0 4px;font-size:17px;font-weight:650;letter-spacing:-.02em}
+.modal p.lead{margin:0 0 16px;color:var(--muted);font-size:13.5px}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.modal .mi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--pine-soft);color:var(--pine);margin-bottom:12px}
+.recipient{display:flex;align-items:center;gap:10px;padding:12px;border-radius:var(--r-md);background:var(--surface-2);border:1px solid var(--line)}
+.recipient .ini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:650;font-size:12.5px}
+.recipient b{display:block;font-size:14px;font-weight:600} .recipient small{color:var(--muted)}
+.palette{width:min(620px,100%);padding:0;overflow:hidden}
+.palette .pin{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.palette .pin input{flex:1;border:0;outline:0;background:transparent;font-size:16px}
+.palette .pin svg{color:var(--muted)}
+.pres{max-height:52vh;overflow:auto;padding:8px}
+.pgroup{font-size:11.5px;font-weight:600;color:var(--faint);padding:10px 10px 4px}
+.pitem{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;cursor:pointer;width:100%;text-align:left}
+.pitem[aria-selected=true]{background:var(--bg-2)}
+.pitem .pi2{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2);flex:none}
+.pitem b{font-weight:500;font-size:14px}
+.pitem small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;white-space:normal}
+.pitem kbd{margin-left:auto}
+.pfoot{display:flex;gap:14px;padding:10px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.toasts{position:fixed;right:18px;top:18px;display:flex;flex-direction:column;gap:8px;z-index:60;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:var(--ink);color:var(--bg);box-shadow:var(--shadow-3);font-size:13.5px;animation:toastIn .35s var(--ease-spring);pointer-events:auto;max-width:360px}
+.toast svg{width:16px;height:16px}
+.toast.ok svg{color:#5FD39A} .toast.bad svg{color:#FF8A7A}
+.toast.out{animation:toastOut .3s var(--ease) forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px)}}
+select.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2)}
+textarea.nice{width:100%;padding:12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2);resize:vertical;min-height:110px;outline:0}
+textarea.nice:focus,select.nice:focus,input.nice:focus{border-color:var(--pine);box-shadow:0 0 0 4px var(--pine-glow)}
+input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2);outline:0}
+.lbl{display:block;font-size:12.5px;font-weight:550;color:var(--ink-2);margin:12px 0 6px}
+
+/* barre d'onglets mobile */
+.tabbar{display:none}
+
+/* ---------- adaptatif ---------- */
+@media (max-width:1380px){
+  .studio{grid-template-columns:minmax(330px,.95fr) minmax(440px,1.25fr)}
+  .studio[data-left=brief] #copilotPane, .studio[data-left=copilot] #briefPane{display:none}
+  .seg-panes{display:flex;padding:0 14px 12px}
+}
+@media (max-width:1100px){
+  :root{--side:72px}
+  .logo b,.logo small,.nav a span.t,.cmdk-btn span,.cmdk-btn kbd,#hTxt,.side-row .ghost span{display:none}
+  .nav a{justify-content:center}.nav .count{position:absolute;top:2px;right:2px;min-width:16px;height:16px;font-size:10px;padding:0 4px}
+  .logo{justify-content:center;padding-bottom:14px}.cmdk-btn{justify-content:center}.health{justify-content:center}
+  .side-row{flex-direction:column}.side-row .ghost{justify-content:center}
+  .kpi{grid-column:span 6}.chart-w,.donut-w,.feed-w,.quick-w{grid-column:span 12}
+}
+@media (max-width:860px){
+  body{overflow:auto}
+  .app{grid-template-columns:1fr;height:auto;min-height:100dvh;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .side{display:none}
+  .main{overflow:visible}
+  .topbar{padding:16px 16px 12px}
+  .topbar p{display:none}
+  #newBtn{width:40px;padding:0;font-size:0;gap:0}#newBtn svg{width:18px;height:18px}
+  .studio{grid-template-columns:1fr;padding:0 10px 10px}
+  .studio #briefPane,.studio #copilotPane,.studio #reviewPane{display:none}
+  .studio[data-m=brief] #briefPane,.studio[data-m=copilot] #copilotPane,.studio[data-m=review] #reviewPane{display:flex}
+  .pane{min-height:calc(100dvh - 200px)}
+  .seg-panes{display:flex;padding:0 10px 10px}
+  .seg-panes .seg{width:100%} .seg-panes .seg button{flex:1}
+  .wrap{padding:0 12px 20px}
+  .li{grid-template-columns:36px 1fr auto;row-gap:2px}
+  .li .subj{grid-column:2/4;grid-row:2;font-size:13px}
+  .li .sc,.li .stc{display:none}
+  .li time{grid-column:3;grid-row:1}
+  .kpi{grid-column:span 6}
+  .kpi .big{font-size:26px}.spark{width:70px}
+  .mail-head{padding:18px 18px 12px}.mail-body{padding:4px 18px 24px;font-size:16.5px}.mail-foot{padding:12px 18px 16px}
+  .rv-scroll{padding:14px 12px 120px}
+  .steps .step b{display:none}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;font-size:11px;font-weight:550;color:var(--muted);text-decoration:none;border-radius:10px;position:relative}
+  .tabbar a[aria-current=page]{color:var(--pine)}
+  .tabbar .count{position:absolute;top:2px;left:calc(50% + 6px);font-size:10px;min-width:16px;height:16px;border-radius:8px;display:grid;place-items:center;background:var(--saffron);color:#fff;padding:0 4px}
+  .tabbar .count:empty{display:none}
+  .toasts{left:12px;right:12px;bottom:auto;top:calc(12px + env(safe-area-inset-top))}
+  .scrim{padding-top:8vh}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand"><h1>MailPilot</h1><span>Emails de prospection NovaFlow, relus avant envoi</span></div>
-  <span id="status">Connexion…</span>
-  <button class="ghost" onclick="document.getElementById('fb').showModal()">Signaler un problème</button>
-</header>
-<main>
-  <!-- Fiche prospect -->
-  <section id="prospect">
-    <h2>Fiche prospect</h2>
-    <p class="hint">Plus la fiche est précise, plus l'email est personnalisé.</p>
-    <form id="pform">
-      <div class="row"><div><label>Prénom <span class="req">*</span></label><input name="first_name" required></div><div><label>Nom</label><input name="last_name"></div></div>
-      <label>Poste <span class="req">*</span></label><input name="role" required placeholder="ex. Directrice financière">
-      <label>Entreprise <span class="req">*</span></label><input name="company" required>
-      <label>Secteur</label>
-      <select name="sector">
-        <option value="">Non précisé</option><option>Distribution et commerce</option><option>Transport et logistique</option>
-        <option>Industrie</option><option>Santé privée</option><option>Immobilier</option>
-        <option>Services B2B et cabinets de conseil</option><option>Cabinets comptables</option>
-      </select>
-      <div class="row"><div><label>Ville</label><input name="city"></div><div><label>Langue</label><select name="language"><option value="fr">Français</option><option value="en">English</option></select></div></div>
-      <label>Email du prospect</label><input name="email" type="email">
-      <label>Besoin ou difficulté connus</label><input name="pain_points" placeholder="ex. retards de paiement">
-      <label>Notes du commercial</label><textarea name="notes" rows="2"></textarea>
-      <p><button class="primary wide" type="submit">Rédiger l'email</button></p>
-    </form>
-    <details class="batch">
-      <summary>Plusieurs prospects (fichier CSV)</summary>
-      <p class="muted">20 prospects au maximum. Modèle : data/prospects_sample.csv</p>
-      <input type="file" id="csv" accept=".csv">
-      <p><button onclick="uploadCsv()" class="wide">Rédiger les emails du fichier</button></p>
-    </details>
-  </section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gPine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E5C52"/><stop offset="1" stop-color="#0E5C52" stop-opacity="0"/></linearGradient>
+</defs></svg>
 
-  <!-- Conversation -->
-  <section id="chat" aria-label="Conversation avec MailPilot">
-    <div id="msgs" aria-live="polite"></div>
-    <form id="composer">
-      <input id="input" autocomplete="off" aria-label="Message" placeholder="Ex. « Raccourcis l'email » ou « Quel est le prix de NovaFlow CRM ? »" maxlength="2000">
-      <button class="primary">Envoyer</button>
-    </form>
-  </section>
-
-  <!-- Relecture -->
-  <section id="review">
-    <div class="tabs" role="tablist"><button id="tabDraft" class="active" onclick="showTab('draft')">Relecture</button><button id="tabList" onclick="showTab('list')">Tous les brouillons</button><button id="tabStats" onclick="showTab('stats')">Indicateurs</button></div>
-    <div id="pane-draft">
-      <div class="empty" id="noDraft"><strong>Aucun email à relire</strong>Remplissez la fiche prospect ou décrivez le prospect dans la conversation.</div>
-      <div id="draftBox" hidden>
-        <ol class="gate" aria-label="Étapes avant envoi"><li class="g1">À relire</li><li class="g2">Validé par vous</li><li class="g3">Envoyé</li></ol>
-        <div class="checks"><span id="dScore" class="score"></span><span id="dStatus" class="pill"></span><span id="dVersion" class="pill"></span><span id="dProduct" class="pill"></span></div>
-        <ul class="issues" id="dIssues"></ul>
-        <div class="sheet">
-          <div class="head"><b>À</b><span id="dTo"></span><b>Objet</b><input id="dSubject" aria-label="Objet"></div>
-          <textarea id="dBody" rows="14" aria-label="Corps de l'email"></textarea>
-        </div>
-        <p class="muted" id="dSources"></p>
-        <div class="decide">
-          <button onclick="saveEdit()">Enregistrer</button>
-          <button class="ok" onclick="act('approve')">Valider</button>
-          <button class="bad" onclick="act('reject')">Rejeter</button>
-        </div>
-        <button class="primary wide" id="sendBtn" onclick="act('send')">Envoyer l'email validé</button>
-        <details class="hist"><summary class="muted">Historique des versions</summary><ul id="dHistory" class="muted"></ul></details>
+<div class="app">
+  <!-- ================= barre latérale ================= -->
+  <aside class="side" aria-label="Navigation principale">
+    <div class="logo">
+      <div class="mark"><svg viewBox="0 0 24 24"><path d="M3 11.5 21 3l-6.5 18-3.2-7.3L3 11.5Z"/><path d="m11.3 13.7 3.9-3.9"/></svg></div>
+      <div><b>MailPilot</b><small>NovaFlow Technologies</small></div>
+    </div>
+    <button class="cmdk-btn" id="openPalette" type="button"><svg class="i"><use href="#i-search"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd></button>
+    <div class="side-sep"></div>
+    <nav class="nav">
+      <a href="#studio" data-view="studio"><svg class="i"><use href="#i-pen"/></svg><span class="t">Studio</span></a>
+      <a href="#inbox" data-view="inbox"><svg class="i"><use href="#i-inbox"/></svg><span class="t">Brouillons</span><span class="count" id="navCount"></span></a>
+      <a href="#dash" data-view="dash"><svg class="i"><use href="#i-chart"/></svg><span class="t">Tableau de bord</span></a>
+    </nav>
+    <div class="side-foot">
+      <div class="health" title="État du modèle et de la base"><span class="dot" id="hDot"></span><span id="hTxt">Connexion…</span></div>
+      <div class="side-row">
+        <button class="btn ghost" type="button" id="fbBtn"><svg class="i"><use href="#i-flag"/></svg><span>Signaler</span></button>
+        <button class="icon-btn" type="button" id="themeBtn" aria-label="Changer de thème"><svg class="i"><use href="#i-moon"/></svg></button>
       </div>
     </div>
-    <div id="pane-list" hidden></div>
-    <div id="pane-stats" hidden></div>
-  </section>
-</main>
+  </aside>
 
-<dialog id="fb">
-  <form method="dialog" onsubmit="sendFeedback(event)">
-    <h2>Signaler un problème</h2>
-    <label>Type</label>
-    <select id="fbKind"><option value="bug">Bug</option><option value="bad_answer">Réponse incorrecte</option><option value="suggestion">Suggestion</option><option value="other">Autre</option></select>
-    <label>Description</label><textarea id="fbMsg" rows="4" required minlength="3"></textarea>
-    <p class="row"><button type="button" onclick="fb.close()">Annuler</button><button class="primary">Envoyer le signalement</button></p>
-  </form>
-</dialog>
+  <main class="main">
+    <!-- ================= STUDIO ================= -->
+    <section class="view" id="view-studio" aria-label="Studio">
+      <div class="topbar">
+        <div><h1 id="greet">Studio</h1><p>Décrivez un prospect, MailPilot rédige, vous relisez et validez.</p></div>
+        <div class="grow"></div>
+        <button class="btn line" type="button" id="newBtn"><svg class="i"><use href="#i-plus"/></svg>Nouveau prospect</button>
+      </div>
+      <div class="seg-panes"><div class="seg" role="group" aria-label="Panneau affiché">
+        <button type="button" data-pane="brief" aria-pressed="true">Fiche</button>
+        <button type="button" data-pane="copilot" aria-pressed="false">Copilote</button>
+        <button type="button" data-pane="review" class="m-only" aria-pressed="false">Relecture</button>
+      </div></div>
+      <div class="studio" id="studio" data-left="brief" data-m="brief">
+        <!-- fiche prospect -->
+        <div class="pane" id="briefPane">
+          <div class="pane-head"><svg class="i" style="color:var(--pine)"><use href="#i-user"/></svg><h2>Fiche prospect</h2><span class="sub">* obligatoire</span></div>
+          <form id="pform" style="display:contents" novalidate>
+            <div class="pane-body">
+              <div class="grid2">
+                <div class="field"><input name="first_name" id="f_first" placeholder=" " required autocomplete="off"><label for="f_first">Prénom <span class="req">*</span></label></div>
+                <div class="field"><input name="last_name" id="f_last" placeholder=" " autocomplete="off"><label for="f_last">Nom</label></div>
+              </div>
+              <div class="field"><input name="role" id="f_role" placeholder=" " required autocomplete="off"><label for="f_role">Poste <span class="req">*</span></label></div>
+              <div class="field"><input name="company" id="f_company" placeholder=" " required autocomplete="off"><label for="f_company">Entreprise <span class="req">*</span></label></div>
+              <div class="group-label">Secteur</div>
+              <div class="chips" id="sectors"></div>
+              <div class="grid2" style="margin-top:14px">
+                <div class="field"><input name="city" id="f_city" placeholder=" " autocomplete="off"><label for="f_city">Ville</label></div>
+                <div style="display:flex;align-items:center"><div class="seg" role="radiogroup" aria-label="Langue de l'email">
+                  <label><input type="radio" name="language" value="fr" checked>Français</label>
+                  <label><input type="radio" name="language" value="en">English</label>
+                </div></div>
+              </div>
+              <details class="more" id="moreCtx" open>
+                <summary><svg class="i" style="width:14px;height:14px"><use href="#i-chev"/></svg>Contexte, pour un email plus juste</summary>
+                <div class="field"><input name="pain_points" id="f_pain" placeholder=" " autocomplete="off"><label for="f_pain">Besoin ou difficulté connus</label></div>
+                <div class="field"><input name="email" id="f_email" type="email" placeholder=" " autocomplete="off"><label for="f_email">Email du prospect</label></div>
+                <div class="field"><textarea name="notes" id="f_notes" placeholder=" " rows="2"></textarea><label for="f_notes">Notes du commercial</label></div>
+              </details>
+
+              <div class="drop" id="drop">
+                <input type="file" id="csv" accept=".csv" aria-label="Importer un fichier CSV de prospects">
+                <svg class="i big"><use href="#i-upload"/></svg>
+                <b>Plusieurs prospects ? Déposez un CSV</b>
+                <small>ou cliquez pour choisir · 20 prospects au maximum</small>
+              </div>
+              <div class="file-card" id="fileCard">
+                <div class="row"><svg class="i" style="color:var(--pine)"><use href="#i-file"/></svg>
+                  <div class="meta"><b id="fileName">fichier.csv</b><span id="fileInfo" class="muted"></span></div>
+                  <button class="icon-btn" type="button" id="fileClear" aria-label="Retirer le fichier"><svg class="i"><use href="#i-x"/></svg></button>
+                </div>
+                <div class="progress" id="csvProg"><i></i></div>
+                <button class="btn line wide" type="button" id="csvGo" style="margin-top:10px"><svg class="i"><use href="#i-layers"/></svg>Rédiger les emails du fichier</button>
+              </div>
+            </div>
+            <div class="brief-foot">
+              <button class="btn primary lg wide" type="submit" id="genBtn"><svg class="i"><use href="#i-spark"/></svg>Rédiger l'email<span class="k">Ctrl ↵</span></button>
+            </div>
+          </form>
+        </div>
+
+        <!-- copilote -->
+        <div class="pane" id="copilotPane">
+          <div class="pane-head"><svg class="i" style="color:var(--pine)"><use href="#i-chat"/></svg><h2>Copilote</h2><span class="sub">Modifier, demander, préciser</span></div>
+          <div id="msgs" aria-live="polite"></div>
+          <div class="suggest" id="suggest"></div>
+          <form class="composer" id="composer">
+            <textarea id="input" rows="1" maxlength="2000" placeholder="Demandez une modification ou posez une question…" aria-label="Message au copilote"></textarea>
+            <button class="send" id="sendMsg" aria-label="Envoyer le message"><svg class="i"><use href="#i-up"/></svg></button>
+          </form>
+        </div>
+
+        <!-- relecture -->
+        <div class="pane review" id="reviewPane">
+          <div class="pane-head"><svg class="i" style="color:var(--pine)"><use href="#i-mail"/></svg><h2>Relecture</h2><span class="status-pill" id="dStatus" hidden></span></div>
+          <div class="pane-body" id="rvBody">
+            <!-- vide -->
+            <div class="empty" id="rvEmpty">
+              <svg class="illu" viewBox="0 0 148 112" aria-hidden="true">
+                <ellipse cx="74" cy="104" rx="46" ry="5" fill="var(--line)"/>
+                <g class="float">
+                  <rect x="24" y="16" width="100" height="72" rx="10" fill="var(--surface)" stroke="var(--line-2)" stroke-width="1.5"/>
+                  <path d="M26 22l48 34 48-34" fill="none" stroke="var(--line-2)" stroke-width="1.5"/>
+                  <rect x="40" y="62" width="44" height="5" rx="2.5" fill="var(--line)"/>
+                  <rect x="40" y="72" width="30" height="5" rx="2.5" fill="var(--line)"/>
+                  <circle cx="112" cy="22" r="13" fill="var(--pine)"/>
+                  <path d="M106.5 22.5l4 3.6 6.5-7.4" fill="none" stroke="var(--pine-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </svg>
+              <h3>Votre prochain email apparaîtra ici</h3>
+              <p>Remplissez la fiche, ou essayez avec un prospect d'exemple. Rien ne part sans votre validation.</p>
+              <div class="starters" id="starters"></div>
+            </div>
+            <!-- génération -->
+            <div class="skel" id="rvSkel" hidden>
+              <ul class="phases" id="phases">
+                <li><span class="pi"></span>Recherche des offres et références dans la base</li>
+                <li><span class="pi"></span>Rédaction de l'email personnalisé</li>
+                <li><span class="pi"></span>Contrôle qualité automatique</li>
+              </ul>
+              <div class="mail"><div class="sk" style="width:62%;height:18px;margin-bottom:22px"></div><div class="sk" style="width:38%"></div><div class="sk" style="width:100%;margin-top:26px"></div><div class="sk" style="width:94%"></div><div class="sk" style="width:97%"></div><div class="sk" style="width:58%"></div><div class="sk" style="width:90%;margin-top:22px"></div><div class="sk" style="width:72%"></div></div>
+            </div>
+            <!-- brouillon -->
+            <div id="rvDraft" hidden>
+              <div class="rv-top">
+                <div class="steps" aria-label="Étapes avant envoi">
+                  <div class="step" id="st1"><span class="n"><span>1</span><svg class="i"><use href="#i-check"/></svg></span><b>À relire</b></div>
+                  <div class="bar" id="br1"></div>
+                  <div class="step" id="st2"><span class="n"><span>2</span><svg class="i"><use href="#i-check"/></svg></span><b>Validé</b></div>
+                  <div class="bar" id="br2"></div>
+                  <div class="step" id="st3"><span class="n"><span>3</span><svg class="i"><use href="#i-check"/></svg></span><b>Envoyé</b></div>
+                </div>
+              </div>
+              <div class="rv-scroll" id="rvScroll">
+                <div class="qc">
+                  <div class="ring"><svg viewBox="0 0 56 56"><circle class="track" cx="28" cy="28" r="24"/><circle class="val" id="ringVal" cx="28" cy="28" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"/></svg><b id="ringTxt">0</b></div>
+                  <div class="qc-txt"><b id="qcTitle">Contrôle qualité</b><span id="qcSub">10 critères : personnalisation, chiffres vérifiés, ton, désinscription…</span>
+                    <ul class="issues" id="dIssues"></ul></div>
+                </div>
+                <article class="mail" id="mail">
+                  <div class="mail-bar">
+                    <button class="btn" type="button" id="editBtn"><svg class="i"><use href="#i-pen"/></svg><span>Modifier</span></button>
+                    <button class="btn" type="button" id="cancelEdit" hidden>Annuler</button>
+                    <span class="sp"></span><span class="ver" id="dVersion"></span>
+                  </div>
+                  <div class="mail-head">
+                    <h3 class="mail-subject" id="dSubject"></h3>
+                    <div class="who"><div class="av">NF</div><div class="l"><b id="dFrom">Équipe commerciale NovaFlow</b><span>À <span id="dTo" style="display:inline;color:#34423F"></span></span></div><time id="dTime"></time></div>
+                  </div>
+                  <div class="mail-body" id="dBody"></div>
+                  <div class="mail-foot" id="dSources"></div>
+                  <div class="stamp" id="stamp">VALIDÉ</div>
+                </article>
+                <div class="sent-card" id="sentCard">
+                  <div class="badge"><svg class="i"><use href="#i-send"/></svg></div>
+                  <h3>Email envoyé</h3><p id="sentTxt"></p>
+                  <button class="btn line" type="button" id="sentNew"><svg class="i"><use href="#i-plus"/></svg>Rédiger le suivant</button>
+                </div>
+                <details class="history"><summary><svg class="i" style="width:15px;height:15px"><use href="#i-clock"/></svg>Historique des versions</summary><ul class="tl" id="dHistory"></ul></details>
+              </div>
+            </div>
+          </div>
+          <div class="actionbar" id="actionbar">
+            <button class="btn danger" type="button" id="rejectBtn"><svg class="i"><use href="#i-x"/></svg>Rejeter</button>
+            <span class="hint" id="abHint"></span>
+            <span class="sp"></span>
+            <button class="btn line" type="button" id="saveBtn" hidden><svg class="i"><use href="#i-save"/></svg>Enregistrer</button>
+            <button class="btn primary" type="button" id="approveBtn"><svg class="i"><use href="#i-check"/></svg>Valider</button>
+            <button class="btn primary" type="button" id="sendBtn"><svg class="i"><use href="#i-send"/></svg>Envoyer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BROUILLONS ================= -->
+    <section class="view" id="view-inbox" aria-label="Brouillons">
+      <div class="topbar"><div><h1>Brouillons</h1><p>Tous les emails rédigés, du plus récent au plus ancien.</p></div></div>
+      <div class="wrap">
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="Filtrer par statut" id="filters">
+            <button type="button" data-f="" aria-pressed="true">Tous</button>
+            <button type="button" data-f="pending_review" aria-pressed="false">À relire</button>
+            <button type="button" data-f="approved" aria-pressed="false">Validés</button>
+            <button type="button" data-f="sent" aria-pressed="false">Envoyés</button>
+            <button type="button" data-f="rejected" aria-pressed="false">Rejetés</button>
+          </div>
+          <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="Rechercher un prospect, une entreprise…" aria-label="Rechercher"></label>
+        </div>
+        <div id="listBox"></div>
+      </div>
+    </section>
+
+    <!-- ================= TABLEAU DE BORD ================= -->
+    <section class="view" id="view-dash" aria-label="Tableau de bord">
+      <div class="topbar"><div><h1 id="dashTitle">Tableau de bord</h1><p id="dashSub">Activité de MailPilot et qualité des emails.</p></div><div class="grow"></div>
+        <button class="btn line" type="button" id="dashRefresh"><svg class="i"><use href="#i-refresh"/></svg>Actualiser</button></div>
+      <div class="wrap"><div class="dash" id="dash"></div></div>
+    </section>
+  </main>
+</div>
+
+<!-- barre d'onglets (mobile) -->
+<nav class="tabbar" aria-label="Navigation">
+  <a href="#studio" data-view="studio"><svg class="i"><use href="#i-pen"/></svg>Studio</a>
+  <a href="#inbox" data-view="inbox"><svg class="i"><use href="#i-inbox"/></svg>Brouillons<span class="count" id="tabCount"></span></a>
+  <a href="#dash" data-view="dash"><svg class="i"><use href="#i-chart"/></svg>Tableau</a>
+  <a href="#" id="tabPalette"><svg class="i"><use href="#i-search"/></svg>Chercher</a>
+</nav>
+
+<!-- ================= modales ================= -->
+<div class="scrim" id="scrim" role="dialog" aria-modal="true"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- icônes -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6H3v-6L5.5 5Z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M3 11.5 21 3l-6.5 18-3.2-7.3L3 11.5Z"/><path d="m11.3 13.7 3.9-3.9"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3Z"/><path d="M8 3v5h7M8 21v-6h8v6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17v.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 13a8 8 0 0 0 14.5 4.5L20 16"/><path d="M4 4v4h4M20 20v-4h-4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14.5 8.5l2 2"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5 20 19M8.5 16.5 20 5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-tie" viewBox="0 0 24 24"><path d="M9 3h6l-1.5 4L16 17l-4 4-4-4 2.5-10L9 3Z"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 14 4-5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
 
 <script>
-let sessionId = sessionStorage.getItem("sid") || null;
-let token = sessionStorage.getItem("token") || "";
-let current = null;
+{
+/* =========================================================================
+   État, utilitaires, API (mêmes routes que la v1 : aucun changement backend)
+   ========================================================================= */
 const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const icon = (n, cls = "i") => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
+const store = { get(k){ try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v){ try { sessionStorage.setItem(k, v); } catch {} } };
+let sessionId = store.get("sid") || null;
+let token = store.get("token") || "";
+let current = null;          // brouillon affiché
+let editing = false;
+let busyCount = 0;
+let draftsCache = [];
+
+const STATUS = {pending_review: "À relire", approved: "Validé", rejected: "Rejeté", sent: "Envoyé"};
+const SECTORS = ["Distribution et commerce", "Transport et logistique", "Industrie", "Santé privée", "Immobilier", "Services B2B et cabinets de conseil", "Cabinets comptables"];
+const HUES = [["#E3F0EC","#0E5C52"],["#FCF2DC","#8A5A05"],["#E8EAF6","#3B3F8F"],["#FBEAE6","#A03322"],["#E7F1F8","#1D5E86"],["#F1E9F5","#6A3D82"]];
+const hue = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return HUES[h % HUES.length]; };
+const initials = (p) => ((p.first_name || "?")[0] + ((p.last_name || p.company || "")[0] || "")).toUpperCase();
+const avatar = (p, cls = "ini") => { const [bg, fg] = hue((p.first_name || "") + (p.company || "")); return `<span class="${cls}" style="background:${bg};color:${fg}">${esc(initials(p))}</span>`; };
+function ago(iso){
+  if (!iso) return ""; const d = new Date(iso.length <= 19 ? iso + "Z" : iso); const s = (Date.now() - d) / 1000;
+  if (isNaN(s)) return ""; if (s < 60) return "à l'instant"; if (s < 3600) return `il y a ${Math.floor(s/60)} min`;
+  if (s < 86400) return `il y a ${Math.floor(s/3600)} h`; if (s < 172800) return "hier";
+  return d.toLocaleDateString("fr-FR", {day: "numeric", month: "short"});
+}
 
 async function api(path, opts = {}) {
-  opts.headers = Object.assign({}, opts.headers || {}, token ? {"X-Access-Token": token} : {});
-  if (opts.body && !(opts.body instanceof FormData)) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(opts.body); }
+  const o = Object.assign({}, opts); o.headers = Object.assign({}, opts.headers || {}, token ? {"X-Access-Token": token} : {});
+  if (o.body && !(o.body instanceof FormData)) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(o.body); }
   let r;
-  try { r = await fetch(path, opts); }
-  catch { throw new Error("Connexion au serveur perdue. Vérifiez que le terminal uvicorn tourne toujours (et regardez s'il affiche une erreur), puis rechargez la page."); }
-  if (r.status === 401) { token = prompt("Jeton d'accès MailPilot :") || ""; sessionStorage.setItem("token", token); return api(path, opts); }
+  try { r = await fetch(path, o); }
+  catch { throw new Error("Connexion au serveur perdue. Vérifiez que la fenêtre du serveur MailPilot est toujours ouverte, puis rechargez la page."); }
+  if (r.status === 401) { token = await askToken(); store.set("token", token); return api(path, opts); }
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.detail ? (typeof data.detail === "string" ? data.detail : "Données invalides.") : `Erreur ${r.status}`);
+  if (!r.ok) throw new Error(data.detail ? (typeof data.detail === "string" ? data.detail : "Données invalides : vérifiez les champs.") : `Erreur ${r.status}`);
   return data;
 }
 
-function addMsg(text, who = "bot", meta = "") {
-  const d = document.createElement("div");
-  d.className = "msg " + who; d.textContent = text;
-  if (meta) { const s = document.createElement("small"); s.textContent = meta; d.appendChild(s); }
+/* ---------- toasts ---------- */
+function toast(msg, kind = "ok") {
+  const t = document.createElement("div"); t.className = "toast " + kind;
+  t.innerHTML = icon(kind === "bad" ? "alert" : "check") + `<span>${esc(msg)}</span>`;
+  $("toasts").appendChild(t);
+  setTimeout(() => { t.classList.add("out"); setTimeout(() => t.remove(), 300); }, 3600);
+}
+
+/* ---------- modales ---------- */
+let modalResolve = null;
+function openModal(html, onOpen) {
+  $("scrim").innerHTML = html; $("scrim").classList.add("on");
+  const first = $("scrim").querySelector("input,textarea,select,button.primary,button");
+  setTimeout(() => first && first.focus(), 30);
+  onOpen && onOpen($("scrim"));
+}
+function closeModal(val) { $("scrim").classList.remove("on"); $("scrim").innerHTML = ""; if (modalResolve) { const r = modalResolve; modalResolve = null; r(val); } }
+$("scrim").addEventListener("mousedown", (e) => { if (e.target === $("scrim")) closeModal(null); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("scrim").classList.contains("on")) closeModal(null); });
+
+function askToken() {
+  return new Promise((res) => {
+    modalResolve = (v) => res(v || "");
+    openModal(`<form class="modal" id="tkForm"><div class="mi">${icon("key")}</div><h2>Jeton d'accès</h2>
+      <p class="lead">Cette instance de MailPilot est protégée. Saisissez le jeton qui vous a été communiqué.</p>
+      <input class="nice" id="tkIn" type="password" autocomplete="off" placeholder="Jeton d'accès" aria-label="Jeton d'accès">
+      <div class="acts"><button class="btn primary" type="submit">Continuer</button></div></form>`, (s) => {
+      s.querySelector("#tkForm").onsubmit = (e) => { e.preventDefault(); closeModal(s.querySelector("#tkIn").value.trim()); };
+    });
+  });
+}
+function confirmSend(d) {
+  return new Promise((res) => {
+    modalResolve = (v) => res(!!v);
+    const p = d.prospect || {};
+    openModal(`<div class="modal"><div class="mi">${icon("send")}</div><h2>Envoyer cet email ?</h2>
+      <p class="lead">L'email validé partira tel qu'affiché. Cette action ne peut pas être annulée.</p>
+      <div class="recipient">${avatar(p)}<div><b>${esc([p.first_name, p.last_name].filter(Boolean).join(" "))} · ${esc(p.company || "")}</b><small>${esc(p.email || "adresse email manquante")}</small></div></div>
+      <div class="acts"><button class="btn ghost" type="button" data-x="0">Annuler</button><button class="btn primary" type="button" data-x="1">${icon("send")}Envoyer</button></div></div>`, (s) => {
+      s.querySelectorAll("[data-x]").forEach(b => b.onclick = () => closeModal(b.dataset.x === "1"));
+    });
+  });
+}
+function openFeedback() {
+  openModal(`<form class="modal" id="fbForm"><div class="mi">${icon("flag")}</div><h2>Signaler un problème</h2>
+    <p class="lead">Votre retour aide à améliorer MailPilot. Le brouillon affiché est joint automatiquement.</p>
+    <label class="lbl" for="fbKind">Type</label>
+    <select class="nice" id="fbKind"><option value="bug">Bug</option><option value="bad_answer">Réponse incorrecte</option><option value="suggestion">Suggestion</option><option value="other">Autre</option></select>
+    <label class="lbl" for="fbMsg">Description</label><textarea class="nice" id="fbMsg" required minlength="3" placeholder="Que s'est-il passé ?"></textarea>
+    <div class="acts"><button class="btn ghost" type="button" data-x>Annuler</button><button class="btn primary" type="submit">Envoyer le signalement</button></div></form>`, (s) => {
+    s.querySelector("[data-x]").onclick = () => closeModal();
+    s.querySelector("#fbForm").onsubmit = async (e) => {
+      e.preventDefault(); const msg = s.querySelector("#fbMsg").value.trim(); if (msg.length < 3) return s.querySelector("#fbMsg").focus();
+      try { await api("/api/feedback", {method: "POST", body: {session_id: sessionId, draft_id: current?.id, kind: s.querySelector("#fbKind").value, message: msg}});
+        closeModal(); toast("Merci, votre signalement a été enregistré."); }
+      catch (err) { toast(err.message, "bad"); }
+    };
+  });
+}
+
+/* =========================================================================
+   Navigation
+   ========================================================================= */
+function route() {
+  const v = (location.hash || "#studio").slice(1); const view = ["studio", "inbox", "dash"].includes(v) ? v : "studio";
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "view-" + view));
+  document.querySelectorAll("[data-view]").forEach(a => { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if (view === "inbox") loadList();
+  if (view === "dash") loadDash();
+}
+window.addEventListener("hashchange", route);
+
+function setPane(p) {
+  const st = $("studio");
+  if (p === "review") st.dataset.m = "review"; else { st.dataset.left = p; st.dataset.m = p; }
+  document.querySelectorAll("[data-pane]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pane === p)));
+}
+document.querySelectorAll("[data-pane]").forEach(b => b.onclick = () => setPane(b.dataset.pane));
+const isMobile = () => matchMedia("(max-width:860px)").matches;
+const isMid = () => matchMedia("(max-width:1380px)").matches;
+function updateSegForLayout(){ document.querySelectorAll('[data-pane="review"]').forEach(b => b.hidden = !isMobile()); }
+addEventListener("resize", updateSegForLayout);
+
+/* ---------- thème ---------- */
+function applyThemeIcon(){ const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  $("themeBtn").innerHTML = icon(dark ? "sun" : "moon"); return dark; }
+function toggleTheme(){ const dark = applyThemeIcon(); const next = dark ? "light" : "dark"; document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("mp-theme", next); } catch {} applyThemeIcon(); }
+$("themeBtn").onclick = toggleTheme;
+
+/* =========================================================================
+   Copilote
+   ========================================================================= */
+function addMsg(text, who = "bot", meta = null) {
+  const d = document.createElement("div"); d.className = "m " + who;
+  const av = who.startsWith("user") ? "" : `<span class="av">${icon("send")}</span>`;
+  d.innerHTML = av + `<div><div class="bubble"></div></div>`;
+  d.querySelector(".bubble").textContent = text;
+  if (meta && meta.length) { const m = document.createElement("div"); m.className = "meta"; m.innerHTML = meta.map(t => `<span class="tag">${icon(t[0])}${esc(t[1])}</span>`).join(""); d.lastElementChild.appendChild(m); }
   $("msgs").appendChild(d); $("msgs").scrollTop = 1e9; return d;
 }
-
+function thinking(label) {
+  const d = document.createElement("div"); d.className = "m bot thinking";
+  d.innerHTML = `<span class="av">${icon("send")}</span><div class="bubble"><span class="dots"><i></i><i></i><i></i></span><span class="lab"></span></div>`;
+  d.querySelector(".lab").textContent = label; $("msgs").appendChild(d); $("msgs").scrollTop = 1e9; return d;
+}
+const INTENT = {draft: "rédaction", refine: "modification", answer: "question", clarification: "précision", greeting: "accueil", out_of_scope: "hors sujet", blocked: "bloqué"};
 function handle(res) {
-  if (res.session_id) { sessionId = res.session_id; sessionStorage.setItem("sid", sessionId); }
-  const meta = [res.intent && `intention : ${res.intent}`, res.sources && res.sources.length && `sources : ${res.sources.join(", ")}`].filter(Boolean).join(" · ");
+  if (res.session_id) { sessionId = res.session_id; store.set("sid", sessionId); }
+  const meta = []; if (res.intent) meta.push(["target", INTENT[res.intent] || res.intent]);
+  (res.sources || []).forEach(s => meta.push(["book", s]));
   addMsg(res.message, res.type === "error" || res.type === "blocked" ? "bot err" : "bot", meta);
-  if (res.draft) showDraft(res.draft);
+  if (res.draft) showDraft(res.draft, true);
+}
+async function busy(fn, label = "MailPilot réfléchit…", generating = false) {
+  const t = thinking(label); busyCount++; setBusy(true);
+  if (generating) startSkeleton();
+  try { await fn(); }
+  catch (e) { addMsg(e.message, "bot err"); toast(e.message, "bad"); if (generating) stopSkeleton(); }
+  finally { t.remove(); busyCount--; if (!busyCount) setBusy(false); }
+}
+function setBusy(on) {
+  ["genBtn", "sendMsg", "csvGo", "approveBtn", "rejectBtn", "sendBtn", "saveBtn", "editBtn"].forEach(id => { $(id).disabled = on; });
+  document.querySelectorAll(".sugg,.starter").forEach(b => b.disabled = on);
+  if (!on) { refreshActions(); renderSuggestions(); }
 }
 
-async function busy(fn) {
-  const t = addMsg("MailPilot réfléchit…", "bot typing");
-  document.querySelectorAll("button").forEach(b => b.disabled = true);
-  try { await fn(); } catch (e) { addMsg("⚠️ " + e.message, "bot err"); }
-  finally { t.remove(); document.querySelectorAll("button").forEach(b => b.disabled = false); refreshSendBtn(); }
+const SUGG = [
+  {t: "Raccourcis l'email", i: "scissors", needs: true},
+  {t: "Rends le ton plus formel", i: "tie", needs: true},
+  {t: "Traduis l'email en anglais", i: "globe", needs: true},
+  {t: "Quel est le prix de NovaFlow CRM ?", i: "book", needs: false},
+  {t: "Avez-vous un essai gratuit ?", i: "book", needs: false},
+];
+function renderSuggestions() {
+  const can = current && current.status !== "sent";
+  $("suggest").innerHTML = SUGG.map((s, k) => `<button type="button" class="sugg" data-k="${k}" ${s.needs && !can ? "disabled" : ""}>${icon(s.i)}${esc(s.t)}</button>`).join("");
+  $("suggest").querySelectorAll(".sugg").forEach(b => b.onclick = () => sendChat(SUGG[+b.dataset.k].t));
 }
+function sendChat(m) {
+  m = m.trim(); if (!m) return; addMsg(m, "user"); $("input").value = ""; autosize();
+  if (isMobile()) setPane("copilot");
+  const refine = current && /raccourc|formel|tradui|modifi|change|ajoute|enlève|supprime|rends|plus court|plus long/i.test(m);
+  busy(async () => handle(await api("/api/chat", {method: "POST", body: {session_id: sessionId, message: m}})), refine ? "Je modifie l'email…" : "MailPilot réfléchit…");
+}
+$("composer").onsubmit = (e) => { e.preventDefault(); sendChat($("input").value); };
+function autosize(){ const t = $("input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; }
+$("input").addEventListener("input", autosize);
+$("input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); } });
 
-$("composer").onsubmit = (e) => {
-  e.preventDefault(); const m = $("input").value.trim(); if (!m) return;
-  addMsg(m, "user"); $("input").value = "";
-  busy(async () => handle(await api("/api/chat", {method: "POST", body: {session_id: sessionId, message: m}})));
-};
+/* =========================================================================
+   Fiche prospect
+   ========================================================================= */
+$("sectors").innerHTML = SECTORS.map((s, k) => `<label class="chip"><input type="radio" name="sector" value="${esc(s)}" id="sec${k}"><span>${esc(s)}</span></label>`).join("");
+// un clic sur un secteur déjà choisi le désélectionne
+$("sectors").addEventListener("click", (e) => { const inp = e.target.closest(".chip")?.querySelector("input"); if (!inp) return;
+  if (inp.dataset.was === "1") { inp.checked = false; inp.dataset.was = ""; e.preventDefault(); } else { $("sectors").querySelectorAll("input").forEach(i => i.dataset.was = ""); setTimeout(() => inp.dataset.was = inp.checked ? "1" : "", 0); } });
+
+const STARTERS = [
+  {first_name: "Salma", last_name: "Idrissi", role: "Directrice administrative et financière", company: "Atlas Transports", sector: "Transport et logistique", city: "Casablanca", email: "salma.idrissi@example.com", pain_points: "retards de paiement clients", notes: "Rencontrée au salon Logismed", language: "fr"},
+  {first_name: "Youssef", last_name: "Benali", role: "Directeur commercial", company: "Medi Distribution", sector: "Distribution et commerce", city: "Fès", email: "y.benali@example.com", pain_points: "suivi des devis", notes: "", language: "fr"},
+  {first_name: "Nadia", last_name: "", role: "Directrice d'agence", company: "Riad Habitat", sector: "Immobilier", city: "Marrakech", email: "", pain_points: "réactivité face aux acheteurs", notes: "", language: "fr"},
+];
+$("starters").innerHTML = STARTERS.map((p, k) => `<button type="button" class="starter" data-k="${k}">${avatar(p)}<div><b>${esc(p.first_name)} ${esc(p.last_name)} · ${esc(p.company)}</b><small>${esc(p.role)} · ${esc(p.pain_points)}</small></div>${icon("arrow")}</button>`).join("");
+$("starters").querySelectorAll(".starter").forEach(b => b.onclick = () => { fillForm(STARTERS[+b.dataset.k]); if (isMobile()) setPane("brief"); else if (isMid()) setPane("brief");
+  $("genBtn").animate([{boxShadow: "0 0 0 0 var(--pine-glow)"}, {boxShadow: "0 0 0 10px transparent"}], {duration: 900, iterations: 2}); toast("Fiche remplie, cliquez sur « Rédiger l'email »."); });
+function fillForm(p) {
+  const f = $("pform");
+  ["first_name", "last_name", "role", "company", "city", "email", "pain_points", "notes"].forEach(k => { f.elements[k].value = p[k] || ""; });
+  f.querySelectorAll('input[name=sector]').forEach(i => { i.checked = i.value === p.sector; i.dataset.was = i.checked ? "1" : ""; });
+  f.querySelectorAll('input[name=language]').forEach(i => i.checked = i.value === (p.language || "fr"));
+}
+function resetForm(){ $("pform").reset(); $("sectors").querySelectorAll("input").forEach(i => i.dataset.was = ""); $("f_first").focus(); }
+$("newBtn").onclick = () => { resetForm(); clearDraft(); setPane("brief"); };
 
 $("pform").onsubmit = (e) => {
-  e.preventDefault(); const p = Object.fromEntries(new FormData(e.target));
-  addMsg(`Fiche prospect : ${p.first_name} — ${p.role} chez ${p.company}`, "user");
-  busy(async () => handle(await api("/api/generate", {method: "POST", body: {session_id: sessionId, prospect: p}})));
+  e.preventDefault(); const f = e.target;
+  for (const n of ["first_name", "role", "company"]) { const el = f.elements[n]; if (!el.value.trim()) { el.focus(); el.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"translateX(0)"}], {duration: 260}); toast("Prénom, poste et entreprise sont nécessaires.", "bad"); return; } }
+  const fd = new FormData(f); const p = Object.fromEntries(fd); p.sector = p.sector || ""; p.language = p.language || "fr";
+  addMsg(`Rédige un email pour ${p.first_name}${p.last_name ? " " + p.last_name : ""}, ${p.role} chez ${p.company}.`, "user");
+  if (isMobile()) setPane("review"); else if (isMid()) setPane("copilot");
+  busy(async () => handle(await api("/api/generate", {method: "POST", body: {session_id: sessionId, prospect: p}})), "Rédaction en cours…", true);
+};
+document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && document.activeElement?.closest("#pform")) { e.preventDefault(); $("pform").requestSubmit(); } });
+
+/* ---------- import CSV : glisser-déposer + progression ---------- */
+let csvFile = null;
+["dragenter", "dragover"].forEach(ev => $("drop").addEventListener(ev, (e) => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => $("drop").addEventListener(ev, (e) => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) pickCsv(f); });
+$("csv").onchange = () => { if ($("csv").files[0]) pickCsv($("csv").files[0]); };
+async function pickCsv(f) {
+  if (!/\.csv$/i.test(f.name)) { toast("Choisissez un fichier .csv.", "bad"); return; }
+  csvFile = f; const text = await f.text().catch(() => ""); const rows = Math.max(0, text.trim().split(/\r?\n/).length - 1);
+  $("fileName").textContent = f.name; $("fileInfo").textContent = ` · ${rows} prospect${rows > 1 ? "s" : ""} détecté${rows > 1 ? "s" : ""}${rows > 20 ? " (20 seront traités)" : ""}`;
+  $("fileCard").classList.add("on"); $("drop").hidden = true; csvFile._rows = Math.min(rows, 20);
+}
+$("fileClear").onclick = () => { csvFile = null; $("csv").value = ""; $("fileCard").classList.remove("on"); $("drop").hidden = false; };
+$("csvGo").onclick = () => {
+  if (!csvFile) return;
+  const fd = new FormData(); fd.append("file", csvFile);
+  const prog = $("csvProg"), bar = prog.firstElementChild; prog.classList.add("on"); bar.style.width = "4%";
+  const est = (csvFile._rows || 1) * 25000; const t0 = Date.now();
+  const timer = setInterval(() => { bar.style.width = Math.min(92, 4 + 88 * (1 - Math.exp(-(Date.now() - t0) / est * 1.6))) + "%"; }, 400);
+  addMsg(`Rédige les emails du fichier ${csvFile.name}.`, "user");
+  busy(async () => {
+    try {
+      const r = await api("/api/generate/batch", {method: "POST", body: fd});
+      bar.style.width = "100%"; const ok = r.results.filter(x => x.type !== "error").length;
+      addMsg(r.results.map(x => `• ${x.prospect} : ${x.message}`).join("\n"));
+      toast(`${ok} email${ok > 1 ? "s" : ""} rédigé${ok > 1 ? "s" : ""}, à relire dans Brouillons.`);
+      setTimeout(() => { location.hash = "#inbox"; $("fileClear").click(); }, 700);
+    } finally { clearInterval(timer); setTimeout(() => { prog.classList.remove("on"); bar.style.width = "0"; }, 800); }
+  }, "Rédaction des emails du fichier…");
 };
 
-async function uploadCsv() {
-  const f = $("csv").files[0]; if (!f) return alert("Choisissez un fichier CSV.");
-  const fd = new FormData(); fd.append("file", f);
-  busy(async () => {
-    const r = await api("/api/generate/batch", {method: "POST", body: fd});
-    addMsg(r.results.map(x => `• ${x.prospect} : ${x.message}`).join("\n"));
-    showTab("list");
-  });
+/* =========================================================================
+   Relecture : le client mail
+   ========================================================================= */
+let phaseTimer = null;
+function startSkeleton() {
+  $("rvEmpty").hidden = true; $("rvDraft").hidden = true; $("rvSkel").hidden = false; $("actionbar").classList.remove("on"); $("dStatus").hidden = true;
+  const lis = [...$("phases").children]; lis.forEach(l => l.className = ""); let k = 0; lis[0].className = "now";
+  clearInterval(phaseTimer); phaseTimer = setInterval(() => { if (k < lis.length - 1) { lis[k].className = "ok"; k++; lis[k].className = "now"; } }, 7000);
 }
+function stopSkeleton() { clearInterval(phaseTimer); $("rvSkel").hidden = true; if (!current) $("rvEmpty").hidden = false; else { $("rvDraft").hidden = false; } }
+function clearDraft(){ current = null; editing = false; $("rvDraft").hidden = true; $("rvSkel").hidden = true; $("rvEmpty").hidden = false; $("actionbar").classList.remove("on"); $("dStatus").hidden = true; renderSuggestions(); }
 
-function showDraft(d) {
-  current = d; $("noDraft").hidden = true; $("draftBox").hidden = false; showTab("draft");
-  $("draftBox").dataset.status = d.status;
-  $("dTo").textContent = [d.prospect?.first_name, d.prospect?.last_name].filter(Boolean).join(" ") + (d.prospect?.company ? " — " + d.prospect.company : "") + (d.prospect?.email ? " <" + d.prospect.email + ">" : "");
-  const q = d.quality || {}; const s = q.score ?? 0;
-  $("dScore").textContent = `Contrôle qualité ${s}/100`; $("dScore").className = "score " + (s >= 80 ? "good" : s >= 60 ? "mid" : "low");
-  const labels = {pending_review: "À relire", approved: "Validé", rejected: "Rejeté", sent: "Envoyé"};
-  $("dStatus").textContent = labels[d.status] || d.status; $("dVersion").textContent = "v" + d.version;
-  $("dProduct").textContent = d.product || ""; $("dProduct").hidden = !d.product;
-  $("dIssues").innerHTML = ""; (q.issues || []).forEach(i => { const li = document.createElement("li"); li.textContent = i; $("dIssues").appendChild(li); });
-  $("dSubject").value = d.subject; $("dBody").value = d.body;
-  $("dSources").textContent = d.sources && d.sources.length ? "Sources RAG : " + d.sources.join(", ") : "";
-  const ro = d.status === "sent"; $("dSubject").readOnly = ro; $("dBody").readOnly = ro;
-  refreshSendBtn();
+function renderBody(text) { return esc(text).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, "<br>")}</p>`).join(""); }
+function setRing(score) {
+  const C = 150.8, s = Math.max(0, Math.min(100, score || 0));
+  $("ringVal").style.stroke = s >= 80 ? "var(--ok)" : s >= 60 ? "var(--saffron)" : "var(--bad)";
+  requestAnimationFrame(() => { $("ringVal").style.strokeDashoffset = String(C * (1 - s / 100)); });
+  const t0 = performance.now(); const from = 0;
+  (function tick(t){ const k = Math.min(1, (t - t0) / 900); $("ringTxt").textContent = Math.round(from + (s - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); })(t0);
+}
+function setSteps(status) {
+  const map = {pending_review: 1, approved: 3, sent: 4, rejected: 1}; const n = map[status] || 1;
+  [1, 2, 3].forEach(i => { const st = $("st" + i); st.classList.toggle("done", i < n); st.classList.toggle("cur", i === n && status !== "rejected"); });
+  $("br1").classList.toggle("done", n >= 2); $("br2").classList.toggle("done", n >= 3);
+}
+function showDraft(d, fresh = false) {
+  const prevStatus = current && current.id === d.id ? current.status : null;
+  current = d; editing = false; stopSkeleton();
+  $("rvEmpty").hidden = true; $("rvSkel").hidden = true; $("rvDraft").hidden = false;
+  const q = d.quality || {}; const s = q.score ?? 0; const p = d.prospect || {};
+  $("dStatus").hidden = false; $("dStatus").dataset.s = d.status; $("dStatus").textContent = STATUS[d.status] || d.status;
+  setRing(s); setSteps(d.status);
+  $("qcTitle").textContent = q.passed === false ? `Contrôle qualité : ${s}/100, à corriger` : `Contrôle qualité : ${s}/100`;
+  $("qcSub").textContent = (q.issues || []).length ? `${q.issues.length} point${q.issues.length > 1 ? "s" : ""} à vérifier avant validation.` : "Les 10 critères sont respectés : personnalisation, chiffres vérifiés, ton, désinscription.";
+  $("dIssues").innerHTML = (q.issues || []).map(i => `<li>${icon("alert")}<span>${esc(i)}</span></li>`).join("");
+  $("dSubject").textContent = d.subject || ""; $("dBody").innerHTML = renderBody(d.body || "");
+  $("dSubject").contentEditable = "false"; $("dBody").contentEditable = "false";
+  $("dTo").textContent = [p.first_name, p.last_name].filter(Boolean).join(" ") + (p.company ? ` · ${p.company}` : "") + (p.email ? ` <${p.email}>` : "");
+  $("dTime").textContent = ago(d.updated_at || d.created_at);
+  $("dVersion").textContent = `Version ${d.version}${d.product ? " · " + d.product : ""}`;
+  $("dSources").innerHTML = (d.sources || []).map(x => `<span class="tag">${icon("book")}${esc(x)}</span>`).join("");
+  $("dSources").hidden = !(d.sources || []).length;
+  const mail = $("mail"); mail.classList.remove("flyaway"); mail.hidden = d.status === "sent" && prevStatus !== "approved" ? false : false;
+  mail.classList.toggle("rejected", d.status === "rejected");
+  $("stamp").className = "stamp"; $("stamp").textContent = "VALIDÉ";
+  if (d.status === "approved") { $("stamp").classList.add("on"); }
+  if (d.status === "sent") { $("stamp").textContent = "ENVOYÉ"; $("stamp").classList.add("on", "sent"); }
+  $("sentCard").classList.remove("on");
+  $("editBtn").hidden = d.status === "sent"; $("cancelEdit").hidden = true; $("editBtn").querySelector("span").textContent = "Modifier";
+  $("actionbar").classList.add("on");
+  refreshActions(); renderSuggestions();
+  if (fresh) { $("rvScroll").scrollTop = 0; mail.animate([{opacity: 0, transform: "translateY(14px) scale(.985)"}, {opacity: 1, transform: "none"}], {duration: 520, easing: "cubic-bezier(.2,.8,.2,1)"}); if (isMobile()) setPane("review"); }
+  updateBadge();
   api(`/api/drafts/${d.id}`).then(full => {
-    $("dHistory").innerHTML = full.history.map(h => `<li>v${h.version} — ${h.action} (${h.actor}) · ${h.created_at.replace("T", " ").slice(0, 16)}</li>`).join("");
+    const verbs = {created: "Rédigé par MailPilot", generated: "Rédigé par MailPilot", edited: "Modifié", refined: "Modifié par le copilote", approved: "Validé", rejected: "Rejeté"};
+    $("dHistory").innerHTML = (full.history || []).slice().reverse().map(h => {
+      const a = String(h.action || ""); const label = a.startsWith("sent") ? "Envoyé" + (a.includes("outbox") ? " (mode démo)" : "") : (verbs[a] || a);
+      return `<li><b>v${esc(h.version)}</b> · ${esc(label)} <span class="muted">(${esc(h.actor === "user" ? "vous" : h.actor)})</span><time>${esc(ago(h.created_at))}</time></li>`; }).join("");
   }).catch(() => {});
 }
-function refreshSendBtn() { if (current) $("sendBtn").disabled = current.status !== "approved"; }
-
-async function saveEdit() {
-  busy(async () => { showDraft(await api(`/api/drafts/${current.id}`, {method: "PATCH", body: {subject: $("dSubject").value, body: $("dBody").value}})); addMsg("Modifications enregistrées (revalidation nécessaire)."); });
+function refreshActions() {
+  if (!current) return; const st = current.status; const b = busyCount > 0;
+  $("approveBtn").hidden = editing || st === "approved" || st === "sent";
+  $("sendBtn").hidden = editing || st !== "approved";
+  $("rejectBtn").hidden = editing || st === "sent" || st === "rejected";
+  $("saveBtn").hidden = !editing;
+  [["approveBtn"], ["sendBtn"], ["rejectBtn"], ["saveBtn"], ["editBtn"]].forEach(([id]) => $(id).disabled = b);
+  const hints = {pending_review: "Relisez l'email, puis validez-le.", approved: "Validé par vous, prêt à partir.", rejected: "Rejeté. Modifiez-le ou rédigez-en un autre.", sent: "Envoyé. Rien à faire de plus."};
+  $("abHint").textContent = editing ? "Modification en cours…" : hints[st] || "";
+  if (st === "sent") $("actionbar").classList.remove("on");
+}
+$("editBtn").onclick = () => {
+  if (!current) return; editing = !editing;
+  if (editing) {
+    $("dSubject").contentEditable = "true"; $("dBody").contentEditable = "true"; $("dBody").textContent = current.body; $("dBody").focus();
+    $("editBtn").querySelector("span").textContent = "Terminer"; $("cancelEdit").hidden = false;
+  } else { saveEdit(); }
+  refreshActions();
+};
+$("cancelEdit").onclick = () => { editing = false; showDraft(current); };
+$("saveBtn").onclick = () => saveEdit();
+function readEditor(){ return {subject: $("dSubject").innerText.replace(/\n+/g, " ").trim(), body: $("dBody").innerText.replace(/\n{3,}/g, "\n\n").trim()}; }
+function saveEdit() {
+  const v = readEditor(); editing = false;
+  busy(async () => { showDraft(await api(`/api/drafts/${current.id}`, {method: "PATCH", body: v})); toast("Modifications enregistrées. Validez à nouveau avant l'envoi."); });
 }
 async function act(a) {
-  if (a === "send" && !confirm(`Envoyer cet email à ${current.prospect.email || "(adresse manquante)"} ?`)) return;
+  if (!current) return;
+  if (a === "send" && !(await confirmSend(current))) return;
   busy(async () => {
-    const d = await api(`/api/drafts/${current.id}/${a}`, {method: "POST"}); showDraft(d);
-    addMsg({approve: "Brouillon validé.", reject: "Brouillon rejeté.", send: `Email envoyé (${d.delivery?.mode === "outbox" ? "mode démo : fichier .eml dans data/outbox" : "SMTP"}).`}[a]);
+    const d = await api(`/api/drafts/${current.id}/${a}`, {method: "POST"});
+    if (a === "send") {
+      $("actionbar").classList.remove("on"); $("mail").classList.add("flyaway");
+      await new Promise(r => setTimeout(r, 820));
+      showDraft(d); $("mail").hidden = true; $("sentCard").classList.add("on");
+      $("sentTxt").textContent = d.delivery?.mode === "outbox" ? "Mode démonstration : l'email a été enregistré en fichier .eml dans data/outbox." : "L'email est parti par SMTP.";
+      toast("Email envoyé.");
+    } else {
+      showDraft(d);
+      if (a === "approve") { $("approveBtn").blur(); const st = $("stamp"); st.classList.remove("on"); st.scrollIntoView({block: "center", behavior: "smooth"}); setTimeout(() => { st.classList.add("on"); celebrate(); }, 420); toast("Email validé. Vous pouvez l'envoyer."); }
+      else toast("Brouillon rejeté.", "bad");
+    }
+  }, {approve: "Validation…", reject: "Rejet…", send: "Envoi…"}[a]);
+}
+$("approveBtn").onclick = () => act("approve");
+$("rejectBtn").onclick = () => act("reject");
+$("sendBtn").onclick = () => act("send");
+$("sentNew").onclick = () => { $("mail").hidden = false; resetForm(); clearDraft(); setPane("brief"); };
+function celebrate() {
+  const ring = document.querySelector(".ring");
+  ring.animate([{transform: "scale(1)"}, {transform: "scale(1.12)"}, {transform: "scale(1)"}], {duration: 500, easing: "cubic-bezier(.34,1.56,.64,1)"});
+  $("mail").animate([{boxShadow: "0 0 0 0 rgba(21,128,90,.45)"}, {boxShadow: "0 0 0 14px rgba(21,128,90,0)"}], {duration: 900});
+}
+
+/* =========================================================================
+   Brouillons
+   ========================================================================= */
+let filter = "";
+document.querySelectorAll("#filters button").forEach(b => b.onclick = () => { filter = b.dataset.f; document.querySelectorAll("#filters button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); loadList(); });
+$("q").addEventListener("input", () => renderList());
+async function loadList() {
+  $("listBox").innerHTML = `<div class="list">${Array.from({length: 4}).map(() => `<div class="li" style="cursor:default"><span class="sk" style="width:36px;height:36px;border-radius:50%;margin:0"></span><div><div class="sk" style="width:70%;margin-bottom:6px"></div><div class="sk" style="width:45%;margin:0"></div></div><div class="sk" style="margin:0"></div></div>`).join("")}</div>`;
+  try { draftsCache = await api("/api/drafts" + (filter ? `?status=${filter}` : "")); } catch (e) { draftsCache = []; toast(e.message, "bad"); }
+  renderList(); if (!filter) updateBadge(draftsCache);
+}
+function renderList() {
+  const q = $("q").value.trim().toLowerCase();
+  const ds = draftsCache.filter(d => !q || JSON.stringify([d.prospect, d.subject]).toLowerCase().includes(q));
+  if (!ds.length) {
+    $("listBox").innerHTML = `<div class="list"><div class="empty" style="padding:56px 20px"><svg class="illu" viewBox="0 0 148 112" aria-hidden="true"><g class="float"><rect x="30" y="22" width="88" height="64" rx="10" fill="var(--surface-2)" stroke="var(--line-2)" stroke-width="1.5"/><path d="M30 60h24l6 10h28l6-10h24" fill="none" stroke="var(--line-2)" stroke-width="1.5"/></g></svg>
+      <h3>${q ? "Aucun résultat" : filter ? "Rien dans cette catégorie" : "Aucun brouillon pour l'instant"}</h3><p>${q ? "Essayez un autre nom ou une autre entreprise." : "Les emails rédigés dans le Studio apparaissent ici."}</p>
+      ${q || filter ? "" : `<a class="btn primary" href="#studio" style="margin-top:14px;text-decoration:none">${icon("pen")}Rédiger un email</a>`}</div></div>`;
+    return;
+  }
+  $("listBox").innerHTML = `<div class="list">${ds.map((d, k) => { const p = d.prospect || {}; const s = d.quality?.score;
+    const col = s >= 80 ? "var(--ok)" : s >= 60 ? "var(--saffron)" : "var(--bad)";
+    return `<button type="button" class="li" data-id="${esc(d.id)}" style="animation-delay:${Math.min(k, 12) * 30}ms">${avatar(p)}
+      <div class="who2"><b>${esc([p.first_name, p.last_name].filter(Boolean).join(" ") || "?")}</b><small>${esc(p.company || "")}${p.role ? " · " + esc(p.role) : ""}</small></div>
+      <div class="subj">${esc(d.subject || "")} <span>— ${esc((d.body || "").replace(/\s+/g, " ").slice(0, 90))}</span></div>
+      <span class="stc"><span class="status-pill" data-s="${esc(d.status)}">${esc(STATUS[d.status] || d.status)}</span></span>
+      <span class="sc"><svg class="mini-ring" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--bg-2)" stroke-width="3"/><circle cx="8" cy="8" r="6.5" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="40.8" stroke-dashoffset="${40.8 * (1 - (s || 0) / 100)}" transform="rotate(-90 8 8)" stroke-linecap="round"/></svg>${s ?? "?"}</span>
+      <time>${esc(ago(d.updated_at || d.created_at))}</time></button>`; }).join("")}</div>`;
+  $("listBox").querySelectorAll(".li[data-id]").forEach(b => b.onclick = () => { const d = draftsCache.find(x => x.id === b.dataset.id); location.hash = "#studio"; showDraft(d, true); if (isMid() && !isMobile()) setPane("copilot"); });
+}
+function updateBadge(list) {
+  const apply = (n) => { $("navCount").textContent = n || ""; $("tabCount").textContent = n || ""; };
+  if (list && !filter) { apply(list.filter(d => d.status === "pending_review").length); return; }
+  api("/api/drafts?status=pending_review").then(l => apply(l.length)).catch(() => {});
+}
+
+/* =========================================================================
+   Tableau de bord
+   ========================================================================= */
+const SCOL = {pending_review: "var(--saffron)", approved: "var(--ok)", sent: "var(--pine)", rejected: "var(--bad)"};
+function sparkPath(vals, w = 96, h = 36) {
+  const max = Math.max(1, ...vals); const step = w / Math.max(1, vals.length - 1);
+  const pts = vals.map((v, i) => [i * step, h - 3 - (v / max) * (h - 8)]);
+  const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  return {line, area: line + ` L${w} ${h} L0 ${h} Z`};
+}
+async function loadDash() {
+  const h = new Date().getHours(); $("dashTitle").textContent = h < 5 ? "Bonne nuit" : h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir";
+  $("dash").innerHTML = Array.from({length: 4}).map(() => `<div class="w kpi"><div class="sk" style="width:50%"></div><div class="sk" style="width:35%;height:28px;margin-top:14px"></div></div>`).join("");
+  let m = null, ds = [], health = null;
+  try { [m, ds, health] = await Promise.all([api("/api/admin/metrics"), api("/api/drafts"), api("/api/health").catch(() => null)]); }
+  catch (e) { $("dash").innerHTML = `<div class="w" style="grid-column:1/-1"><div class="empty"><h3>Indicateurs indisponibles</h3><p>${esc(e.message)}</p></div></div>`; return; }
+  const by = m.drafts_by_status || {}; const total = Object.values(by).reduce((a, b) => a + b, 0);
+  const validated = (by.approved || 0) + (by.sent || 0); const rate = total ? Math.round(100 * validated / total) : 0;
+  // emails rédigés par jour, 14 derniers jours (50 brouillons les plus récents)
+  const days = Array.from({length: 14}, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; });
+  const key = (d) => d.toISOString().slice(0, 10);
+  const perDay = days.map(d => ({d, c: {pending_review: 0, approved: 0, sent: 0, rejected: 0}}));
+  ds.forEach(x => { const k = (x.created_at || "").slice(0, 10); const e = perDay.find(p => key(p.d) === k); if (e && e.c[x.status] !== undefined) e.c[x.status]++; });
+  const counts = perDay.map(p => Object.values(p.c).reduce((a, b) => a + b, 0)); const maxDay = Math.max(1, ...counts);
+  const qualVals = perDay.map(p => { const xs = ds.filter(x => (x.created_at || "").slice(0, 10) === key(p.d) && x.quality?.score != null); return xs.length ? xs.reduce((a, x) => a + x.quality.score, 0) / xs.length : 0; });
+  const enough = counts.filter(Boolean).length >= 2; const sp1 = enough ? sparkPath(counts) : null, sp2 = enough ? sparkPath(qualVals) : null;
+  const lat = m.avg_latency_ms ? (m.avg_latency_ms / 1000).toFixed(1).replace(".", ",") : "—";
+  const kpi = (title, ic, big, unit, foot, sp, delay) => `<div class="w kpi" style="animation-delay:${delay}ms"><h3>${icon(ic)}${title}</h3><div class="big">${big}<small>${unit}</small></div><div class="foot">${foot}</div>${sp ? `<svg class="spark" viewBox="0 0 96 36" aria-hidden="true"><path class="a" d="${sp.area}"/><path class="l" d="${sp.line}"/></svg>` : ""}</div>`;
+  // donut
+  const C = 2 * Math.PI * 50; let off = 0;
+  const segs = ["sent", "approved", "pending_review", "rejected"].map(s => { const v = by[s] || 0; const len = total ? C * v / total : 0; const seg = `<circle cx="66" cy="66" r="50" stroke="${SCOL[s]}" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}"/>`; off += len; return seg; }).join("");
+  // activité
+  const verb = {pending_review: ["pen", "a été rédigé pour", "var(--saffron-soft)", "var(--saffron)"], approved: ["check", "a été validé pour", "var(--ok-soft)", "var(--ok)"], sent: ["send", "a été envoyé à", "var(--pine-soft)", "var(--pine)"], rejected: ["x", "a été rejeté pour", "var(--bad-soft)", "var(--bad)"]};
+  const feed = ds.slice(0, 7).map((x, k) => { const v = verb[x.status] || verb.pending_review; const p = x.prospect || {};
+    return `<li style="animation-delay:${k * 40}ms"><span class="fi" style="background:${v[2]};color:${v[3]}">${icon(v[0])}</span><div class="tx">Un email ${v[1]} <b>${esc([p.first_name, p.last_name].filter(Boolean).join(" "))}</b> <span>· ${esc(p.company || "")}</span></div><time>${esc(ago(x.updated_at))}</time></li>`; }).join("");
+  $("dash").innerHTML =
+    kpi("Emails rédigés", "pen", total, "", `${by.pending_review || 0} en attente de relecture`, sp1, 0) +
+    kpi("Taux de validation", "check", rate, "%", `${validated} validés ou envoyés sur ${total}`, null, 60) +
+    kpi("Qualité moyenne", "gauge", m.avg_quality ? String(m.avg_quality).replace(".", ",") : "—", "/100", "score du contrôle automatique", sp2, 120) +
+    kpi("Temps de rédaction", "bolt", lat, lat === "—" ? "" : " s", `moyenne sur ${m.requests} requête${m.requests > 1 ? "s" : ""}`, null, 180) +
+    `<div class="w chart-w" style="animation-delay:220ms"><h3>${icon("chart")}Emails rédigés par jour, 14 derniers jours</h3>
+      <div class="legend">${["pending_review", "approved", "sent", "rejected"].map(s => `<span><i style="background:${SCOL[s]}"></i>${STATUS[s]}</span>`).join("")}</div>
+      <div class="bars"><div class="gridlines"><i></i><i></i><i></i><i></i></div>${perDay.map((p, i) => { const tot = counts[i];
+        const parts = ["pending_review", "approved", "sent", "rejected"].filter(s => p.c[s]).map((s, j) => `<div class="seg2" style="height:${(p.c[s] / maxDay) * 100}%;background:${SCOL[s]};animation-delay:${300 + i * 25 + j * 40}ms"></div>`).join("");
+        return `<div class="col">${parts}<div class="tip">${p.d.toLocaleDateString("fr-FR", {day: "numeric", month: "short"})} · ${tot} email${tot > 1 ? "s" : ""}</div><span>${i % 2 === 1 ? "" : p.d.getDate()}</span></div>`; }).join("")}</div></div>` +
+    `<div class="w donut-w" style="animation-delay:260ms"><h3>${icon("target")}Répartition par statut</h3>
+      <div class="donut"><div class="c"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="50" stroke="var(--bg-2)"/>${segs}</svg><b>${total}<small>emails</small></b></div>
+      <ul class="dl">${["sent", "approved", "pending_review", "rejected"].map(s => `<li><i style="background:${SCOL[s]}"></i>${STATUS[s]}<b>${by[s] || 0}</b></li>`).join("")}</ul></div></div>` +
+    `<div class="w feed-w" style="animation-delay:300ms"><h3>${icon("clock")}Activité récente</h3>${feed ? `<ul class="feed">${feed}</ul>` : `<div class="empty" style="padding:30px 10px"><p>Aucune activité. Rédigez un premier email dans le Studio.</p></div>`}</div>` +
+    `<div class="w quick-w" style="animation-delay:340ms"><h3>${icon("bolt")}Actions rapides</h3>
+      <div class="qa">
+        <button type="button" data-qa="new"><span class="qi">${icon("plus")}</span><div><b>Nouveau prospect</b><small>Ouvrir une fiche vide dans le Studio</small></div></button>
+        <button type="button" data-qa="review"><span class="qi">${icon("inbox")}</span><div><b>Relire les brouillons en attente</b><small>${by.pending_review || 0} email${(by.pending_review || 0) > 1 ? "s" : ""} à valider</small></div></button>
+        <button type="button" data-qa="kb"><span class="qi">${icon("book")}</span><div><b>Chercher dans la base NovaFlow</b><small>Offres, prix, références clients</small></div><kbd>Ctrl K</kbd></button>
+      </div>
+      <div class="sys"><div><b>${health?.kb_chunks ?? "—"}</b><small>extraits indexés</small></div><div><b>${m.regenerations}</b><small>régénérations</small></div><div><b>${m.errors}</b><small>erreurs</small></div></div></div>`;
+  $("dash").querySelectorAll("[data-qa]").forEach(b => b.onclick = () => {
+    const a = b.dataset.qa; if (a === "new") { location.hash = "#studio"; resetForm(); clearDraft(); setPane("brief"); }
+    if (a === "review") { location.hash = "#inbox"; setTimeout(() => document.querySelector('#filters [data-f="pending_review"]').click(), 50); }
+    if (a === "kb") openPalette("? ");
   });
 }
+$("dashRefresh").onclick = loadDash;
 
-async function showTab(t) {
-  ["draft", "list", "stats"].forEach(x => { $("pane-" + x).hidden = x !== t; $("tab" + x[0].toUpperCase() + x.slice(1)).classList.toggle("active", x === t); });
-  if (t === "list") {
-    const ds = await api("/api/drafts").catch(() => []);
-    $("pane-list").innerHTML = ds.length ? "" : '<p class="muted">Aucun brouillon.</p>';
-    ds.forEach(d => { const b = document.createElement("button"); b.style.cssText = "display:block;width:100%;text-align:left;margin-bottom:6px";
-      b.textContent = `${d.prospect.first_name || "?"} · ${d.prospect.company || "?"} — ${d.status} — ${d.quality.score ?? "?"}/100`;
-      b.onclick = () => showDraft(d); $("pane-list").appendChild(b); });
-  }
-  if (t === "stats") {
-    const m = await api("/api/admin/metrics").catch(() => null);
-    $("pane-stats").innerHTML = m ? `<p>Requêtes : <b>${m.requests}</b></p><p>Latence moyenne : <b>${m.avg_latency_ms} ms</b></p>
-      <p>Score qualité moyen : <b>${m.avg_quality}</b></p><p>Régénérations : <b>${m.regenerations}</b> · Erreurs : <b>${m.errors}</b></p>
-      <p>Brouillons : ${Object.entries(m.drafts_by_status).map(([k, v]) => `${k} ${v}`).join(" · ") || "—"}</p>` : "Indisponible";
-  }
+/* =========================================================================
+   Palette de commandes (Ctrl K) — actions + recherche dans la base
+   ========================================================================= */
+const ACTIONS = [
+  {g: "Aller à", t: "Studio", s: "Rédiger et relire", i: "pen", run: () => location.hash = "#studio"},
+  {g: "Aller à", t: "Brouillons", s: "Tous les emails rédigés", i: "inbox", run: () => location.hash = "#inbox"},
+  {g: "Aller à", t: "Tableau de bord", s: "Activité et qualité", i: "chart", run: () => location.hash = "#dash"},
+  {g: "Actions", t: "Nouveau prospect", s: "Fiche vide", i: "plus", run: () => { location.hash = "#studio"; resetForm(); clearDraft(); setPane("brief"); }},
+  {g: "Actions", t: "Importer un fichier CSV", s: "Jusqu'à 20 prospects", i: "upload", run: () => { location.hash = "#studio"; setPane("brief"); setTimeout(() => $("csv").click(), 80); }},
+  {g: "Actions", t: "Changer de thème", s: "Clair ou sombre", i: "moon", run: toggleTheme},
+  {g: "Actions", t: "Signaler un problème", s: "Bug, réponse incorrecte, suggestion", i: "flag", run: () => setTimeout(openFeedback, 30)},
+];
+let pSel = 0, pItems = [], kbTimer = null;
+function openPalette(prefill = "") {
+  openModal(`<div class="modal palette"><div class="pin">${icon("search")}<input id="pIn" placeholder="Une action, ou « ? » puis une question sur NovaFlow" aria-label="Commande ou recherche" autocomplete="off"><kbd>Échap</kbd></div><div class="pres" id="pRes" role="listbox"></div>
+    <div class="pfoot"><span>↑↓ naviguer</span><span>↵ ouvrir</span><span>« ? » cherche dans la base</span></div></div>`, (s) => {
+    const inp = s.querySelector("#pIn"); inp.value = prefill;
+    inp.oninput = () => renderPalette(inp.value);
+    inp.onkeydown = (e) => { if (e.key === "ArrowDown") { pSel = Math.min(pItems.length - 1, pSel + 1); paintSel(); e.preventDefault(); }
+      if (e.key === "ArrowUp") { pSel = Math.max(0, pSel - 1); paintSel(); e.preventDefault(); }
+      if (e.key === "Enter") { e.preventDefault(); pItems[pSel]?.run(); } };
+    renderPalette(prefill); setTimeout(() => { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }, 40);
+  });
 }
-
-async function sendFeedback(e) {
-  e.preventDefault();
-  try { await api("/api/feedback", {method: "POST", body: {session_id: sessionId, draft_id: current?.id, kind: $("fbKind").value, message: $("fbMsg").value}});
-    $("fb").close(); $("fbMsg").value = ""; addMsg("Merci, votre signalement a été enregistré."); }
-  catch (err) { alert(err.message); }
+function paintSel(){ document.querySelectorAll(".pitem").forEach((el, k) => { el.setAttribute("aria-selected", String(k === pSel)); if (k === pSel) el.scrollIntoView({block: "nearest"}); }); }
+function renderPalette(v) {
+  const res = $("pRes"); if (!res) return; const q = v.trim();
+  if (q.startsWith("?")) {
+    const term = q.slice(1).trim();
+    if (!term) { pItems = []; res.innerHTML = `<div class="empty" style="padding:28px 10px"><p>Tapez une question, par exemple « prix CRM », « hébergement », « Sage ».</p></div>`; return; }
+    clearTimeout(kbTimer); res.innerHTML = `<div class="pgroup">Base de connaissances NovaFlow</div>${[0, 1, 2].map(() => `<div class="pitem"><div style="flex:1"><div class="sk" style="width:40%"></div><div class="sk" style="width:90%;margin:0"></div></div></div>`).join("")}`;
+    kbTimer = setTimeout(async () => {
+      let hits = []; try { hits = await api(`/api/kb/search?q=${encodeURIComponent(term)}`); } catch (e) { res.innerHTML = `<div class="empty" style="padding:24px"><p>${esc(e.message)}</p></div>`; return; }
+      if (!$("pRes")) return;
+      pItems = hits.slice(0, 6).map(h => ({run: () => { closeModal(); location.hash = "#studio"; if (isMid()) setPane("copilot"); sendChat(term.endsWith("?") ? term : term + " ?"); }}));
+      pSel = 0;
+      res.innerHTML = hits.length ? `<div class="pgroup">Extraits trouvés · ↵ pour poser la question au copilote</div>` + hits.slice(0, 6).map((h, k) => `<button type="button" class="pitem" data-k="${k}"><span class="pi2">${icon("book")}</span><div><b>${esc(h.source)}${h.section ? " · " + esc(h.section) : ""}</b><small>${esc(String(h.text || "").replace(/\s+/g, " ").slice(0, 170))}…</small></div></button>`).join("")
+        : `<div class="empty" style="padding:28px 10px"><p>Rien dans la base pour « ${esc(term)} ».</p></div>`;
+      res.querySelectorAll(".pitem[data-k]").forEach(b => b.onclick = () => pItems[+b.dataset.k].run()); paintSel();
+    }, 260);
+    return;
+  }
+  const list = ACTIONS.filter(a => !q || (a.t + " " + a.s).toLowerCase().includes(q.toLowerCase()));
+  pItems = list.map(a => ({run: () => { closeModal(); a.run(); }})); pSel = 0;
+  let g = ""; res.innerHTML = list.map((a, k) => { const head = a.g !== g ? `<div class="pgroup">${esc(a.g)}</div>` : ""; g = a.g;
+    return head + `<button type="button" class="pitem" data-k="${k}"><span class="pi2">${icon(a.i)}</span><div><b>${esc(a.t)}</b><small>${esc(a.s)}</small></div></button>`; }).join("")
+    + (q ? `<div class="pgroup">Base de connaissances</div><button type="button" class="pitem" data-kb="1"><span class="pi2">${icon("book")}</span><div><b>Chercher « ${esc(q)} » dans la base NovaFlow</b><small>Offres, prix, références, FAQ</small></div></button>` : "");
+  if (q) pItems.push({run: () => { const inp = $("pIn"); inp.value = "? " + q; renderPalette(inp.value); }});
+  res.querySelectorAll(".pitem[data-k]").forEach(b => b.onclick = () => pItems[+b.dataset.k].run());
+  const kb = res.querySelector("[data-kb]"); if (kb) kb.onclick = () => pItems[pItems.length - 1].run();
+  paintSel();
 }
+$("openPalette").onclick = () => openPalette();
+$("tabPalette").onclick = (e) => { e.preventDefault(); openPalette(); };
+document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("scrim").classList.contains("on") ? closeModal() : openPalette(); } });
+$("fbBtn").onclick = openFeedback;
 
+/* =========================================================================
+   Démarrage
+   ========================================================================= */
 (async () => {
+  applyThemeIcon(); updateSegForLayout(); renderSuggestions(); route();
   try { const h = await api("/api/health"); const ok = h.llm.ok;
-    $("status").textContent = ok ? `Modèle prêt, ${h.kb_chunks ?? 0} extraits de la base` : "Modèle indisponible";
-    $("status").dataset.state = ok ? "ok" : "bad";
-  } catch { $("status").textContent = "Serveur injoignable"; $("status").dataset.state = "bad"; }
-  addMsg("Bonjour ! Je rédige des emails de prospection personnalisés à partir de la base de connaissances NovaFlow. Remplissez la fiche à gauche, ou écrivez-moi. Tapez « aide » pour des exemples. Aucun email ne part sans votre validation.");
+    $("hDot").dataset.s = ok ? "ok" : "bad";
+    $("hTxt").textContent = ok ? `Modèle prêt · ${h.kb_chunks ?? 0} extraits` : "Modèle indisponible";
+  } catch { $("hDot").dataset.s = "bad"; $("hTxt").textContent = "Serveur injoignable"; }
+  addMsg("Bonjour ! Je rédige des emails de prospection à partir de la base NovaFlow : offres, prix, références clients. Remplissez la fiche, ou demandez-moi directement. Aucun email ne part sans votre validation.");
+  updateBadge();
 })();
+}
 </script>
 </body>
 </html>
