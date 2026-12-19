@@ -61,3 +61,8 @@ def test_api_route(client):
 def test_ordinary_business_words_are_not_spam():
     a = analysis.analyze(draft(GOOD.replace("Sahara", "Pour gagner du temps, Sahara")))
     assert a["spam"]["level"] == "faible" and a["spam"]["points"] == 0
+
+
+def test_short_job_title_is_recognised():
+    a = analysis.analyze(draft(GOOD.replace("Chez Atlas", "En tant que DAF chez Atlas"), prospect={**PROSPECT, "role": "DAF"}))
+    assert next(i for i in a["personalization"]["items"] if i["field"] == "role")["found"]

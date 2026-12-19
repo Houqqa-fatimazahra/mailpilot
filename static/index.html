@@ -6,7 +6,7 @@
 <title>MailPilot — Prospection NovaFlow</title>
 <meta name="description" content="MailPilot rédige des emails de prospection à partir de la base NovaFlow, les contrôle et attend votre validation avant tout envoi.">
 <link rel="preload" href="/static/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/theme.css?v=1">
+<link rel="stylesheet" href="/static/theme.css?v=2">
 <script>
   // thème appliqué avant le premier rendu (pas de flash) : nuit par défaut, aube si choisie
   (function () { let t = null; try { t = localStorage.getItem("mp-theme"); } catch (e) {} document.documentElement.dataset.theme = t === "light" ? "light" : "dark"; })();
@@ -166,7 +166,7 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
-<link rel="stylesheet" href="/static/studio.css?v=2">
+<link rel="stylesheet" href="/static/studio.css?v=4">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -179,49 +179,60 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
   <aside class="side" aria-label="Navigation principale">
     <div class="logo">
       <div class="mark"><svg viewBox="0 0 24 24"><path d="M3 11.5 21 3l-6.5 18-3.2-7.3L3 11.5Z"/><path d="m11.3 13.7 3.9-3.9"/></svg></div>
-      <div><b>MailPilot</b><small>NovaFlow Technologies</small></div>
+      <b>MailPilot</b>
     </div>
-    <button class="cmdk-btn" id="openPalette" type="button" data-tip="Rechercher · Ctrl K" aria-label="Rechercher"><svg class="i"><use href="#i-search"/></svg><span>Rechercher</span><kbd>Ctrl K</kbd></button>
-    <div class="side-sep"></div>
     <nav class="nav">
-      <a href="#studio" data-view="studio" data-tip="Studio" aria-label="Studio"><svg class="i"><use href="#i-spark"/></svg><span class="t">Studio</span></a>
-      <a href="#inbox" data-view="inbox" data-tip="Brouillons" aria-label="Brouillons"><svg class="i"><use href="#i-inbox"/></svg><span class="t">Brouillons</span><span class="count" id="navCount"></span></a>
-      <a href="#dash" data-view="dash" data-tip="Tableau de bord" aria-label="Tableau de bord"><svg class="i"><use href="#i-chart"/></svg><span class="t">Tableau de bord</span></a>
+      <a href="#studio" data-view="studio" data-tip="Studio"><svg class="i"><use href="#i-home"/></svg><span class="t">Studio</span></a>
+      <a href="#dash" data-view="dash" data-tip="Tableau de bord"><svg class="i"><use href="#i-chart"/></svg><span class="t">Tableau de bord</span></a>
+      <a href="#inbox" data-view="inbox" data-tip="Brouillons"><svg class="i"><use href="#i-file"/></svg><span class="t">Brouillons</span><span class="count" id="navCount"></span></a>
     </nav>
     <div class="side-foot">
-      <div class="health" id="health" data-tip="Connexion…"><span class="dot" id="hDot"></span><span id="hTxt">Connexion…</span></div>
-      <div class="side-row">
-        <button class="btn ghost" type="button" id="fbBtn" data-tip="Signaler un problème" aria-label="Signaler un problème"><svg class="i"><use href="#i-flag"/></svg><span>Signaler</span></button>
-        <button class="icon-btn" type="button" id="themeBtn" aria-label="Changer de thème" data-tip="Clair ou sombre"><svg class="i"><use href="#i-moon"/></svg></button>
+      <div class="side-card kb-card">
+        <div class="ic"><svg class="i"><use href="#i-book"/></svg></div>
+        <b>Base NovaFlow</b>
+        <p><span id="sbChunks">…</span> extraits sur les offres, les prix et les références clients.</p>
+        <button class="btn line" type="button" id="kbBtn"><svg class="i"><use href="#i-search"/></svg>Chercher</button>
       </div>
+      <div class="side-card health" id="health"><span class="dot" id="hDot"></span><div><b id="hTxt">Connexion…</b><small>MailPilot v4</small></div></div>
+      <button class="side-link" type="button" id="fbBtn"><svg class="i"><use href="#i-flag"/></svg><span>Signaler un problème</span></button>
     </div>
   </aside>
 
   <main class="main">
+    <header class="apphead">
+      <button class="search-pill" id="openPalette" type="button" aria-label="Rechercher"><svg class="i"><use href="#i-search"/></svg><span>Rechercher un prospect, une offre…</span><kbd>Ctrl K</kbd></button>
+      <div class="grow"></div>
+      <button class="icon-btn round" type="button" id="themeBtn" aria-label="Changer de thème"><svg class="i"><use href="#i-sun"/></svg></button>
+      <button class="icon-btn round" type="button" id="bellBtn" aria-label="Emails à relire"><svg class="i"><use href="#i-bell"/></svg><span class="bell-dot" id="bellDot" hidden></span></button>
+      <button class="me-btn" type="button" id="meBtn" aria-label="Votre prénom"><span class="me" id="meIni">F</span><svg class="i"><use href="#i-down"/></svg></button>
+    </header>
     <!-- ================= STUDIO ================= -->
     <section class="view" id="view-studio" aria-label="Studio" data-stage="runway">
       <!-- ================= Ouverture ================= -->
       <div id="runway">
-        <div class="rw-aura" aria-hidden="true"></div>
-        <div class="rw-inner">
-          <span class="rw-eyebrow"><span class="ai-dot"></span>Copilote de prospection NovaFlow</span>
-          <h1 class="rw-q">À qui écrit-on&nbsp;?</h1>
-          <p class="rw-sub">Une phrase suffit. MailPilot comprend le prospect, cherche dans votre base et rédige l'email.</p>
-          <div class="rw-field" id="rwField" data-halo="idle">
-            <div class="rw-text">
-              <div class="rw-mirror" id="rwMirror" aria-hidden="true"></div>
-              <textarea id="rwInput" rows="1" maxlength="1500" spellcheck="false" autocomplete="off"
-                aria-label="Décrivez le prospect en une phrase" aria-describedby="rwHint"
-                placeholder="Karim Bennani, DAF chez Atlas Transports à Casablanca, retards de paiement…"></textarea>
-            </div>
-            <div class="rw-tools">
-              <button class="rw-tool" type="button" id="rwLinkedIn"><svg class="i"><use href="#i-in"/></svg><span>Profil LinkedIn</span></button>
-              <label class="rw-tool" id="drop"><input type="file" id="csv" accept=".csv" class="sr"><svg class="i"><use href="#i-upload"/></svg><span>Importer un CSV</span></label>
-              <span class="sp"></span>
-              <span class="rw-hint" id="rwHint" aria-live="polite"></span>
-              <button class="rw-go" id="rwGo" type="button" aria-label="Rédiger l'email" aria-disabled="true"><svg class="i"><use href="#i-up"/></svg></button>
-            </div>
-          </div>
+        <div class="home">
+          <section class="hero">
+            <div class="hero-text">
+              <span class="rw-eyebrow"><span class="live"></span>Votre copilote de prospection</span>
+              <h1 class="rw-q"><span id="hello">Bonsoir</span>, <span class="name" id="meName">Fatima</span> <span class="wave" aria-hidden="true">👋</span></h1>
+              <p class="rw-sub">Écrivons un email auquel votre prospect aura envie de répondre.</p>
+              <div class="rw-field" id="rwField" data-halo="idle">
+                <div class="rw-spark" aria-hidden="true"><svg class="i"><use href="#i-spark"/></svg></div>
+                <div class="rw-text">
+                  <div class="rw-mirror" id="rwMirror" aria-hidden="true"></div>
+                  <textarea id="rwInput" rows="1" maxlength="1500" spellcheck="false" autocomplete="off"
+                    aria-label="Décrivez le prospect en une phrase" aria-describedby="rwHint"
+                    placeholder="Décrivez votre prospect… ex. DAF chez Atlas Transports à Casablanca"></textarea>
+                  <span class="rw-hint" id="rwHint" aria-live="polite"></span>
+                </div>
+                <button class="rw-go" id="rwGo" type="button" aria-label="Rédiger l'email" aria-disabled="true"><svg class="i"><use href="#i-arrow"/></svg></button>
+              </div>
+              <div class="rw-sources">
+                <button class="src" type="button" id="rwLinkedIn"><span class="li-ic">in</span>LinkedIn</button>
+                <label class="src" id="drop"><input type="file" id="csv" accept=".csv" class="sr"><svg class="i"><use href="#i-file"/></svg>CSV</label>
+                <span class="rw-waiting" id="rwWaiting" hidden></span>
+                <span class="rw-knows" id="rwKnows" hidden></span>
+              </div>
           <div class="rw-heard" id="rwHeard" role="group" aria-label="Ce que MailPilot a compris (cliquer pour corriger)" hidden></div>
           <div class="rw-preview" id="rwPreview" hidden>
             <div class="rw-card" id="rwPerson"></div>
@@ -235,11 +246,72 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
           <div class="progress" id="csvProg"><i></i></div>
           <button class="btn line wide" type="button" id="csvGo" style="margin-top:10px"><svg class="i"><use href="#i-layers"/></svg>Rédiger les emails du fichier</button>
         </div>
-          <div class="rw-meta">
-            <span class="rw-knows" id="rwKnows">Connexion à la base NovaFlow…</span>
-            <span class="rw-waiting" id="rwWaiting" hidden></span>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 560 440" class="plane-svg">
+              <defs>
+                <linearGradient id="pl1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5F3FF"/><stop offset=".55" stop-color="#C4B5FD"/><stop offset="1" stop-color="#8B5CF6"/></linearGradient>
+                <linearGradient id="pl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#5B21B6"/></linearGradient>
+                <linearGradient id="pl3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6D28D9"/><stop offset="1" stop-color="#312E81"/></linearGradient>
+                <linearGradient id="pl4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#67E8F9"/><stop offset=".5" stop-color="#818CF8"/><stop offset="1" stop-color="#C084FC"/></linearGradient>
+                <linearGradient id="pl5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED" stop-opacity="0"/><stop offset=".5" stop-color="#8B5CF6" stop-opacity=".55"/><stop offset="1" stop-color="#22D3EE" stop-opacity=".0"/></linearGradient>
+                <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+                <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+              </defs>
+              <path class="streak" d="M-40 420 C 160 330, 300 160, 600 40" stroke="url(#pl5)" stroke-width="70" fill="none" filter="url(#glow)" opacity=".7"/>
+              <g class="orbit" transform="rotate(-18 300 235)">
+                <ellipse cx="300" cy="235" rx="215" ry="74" fill="none" stroke="url(#pl4)" stroke-width="12" filter="url(#glow)" opacity=".75"/>
+                <ellipse cx="300" cy="235" rx="215" ry="74" fill="none" stroke="url(#pl4)" stroke-width="4"/>
+              </g>
+              <g class="plane">
+                <polygon points="470,70 150,200 300,222" fill="url(#pl1)"/>
+                <polygon points="470,70 300,222 330,262" fill="url(#pl2)"/>
+                <polygon points="300,222 262,312 330,262" fill="url(#pl3)"/>
+                <polygon points="470,70 330,262 350,248" fill="#4C1D95" opacity=".6"/>
+                <polyline points="150,200 470,70 300,222" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
+              </g>
+              <g transform="rotate(-18 300 235)"><path d="M85 235 A 215 74 0 0 0 515 235" fill="none" stroke="url(#pl4)" stroke-width="4"/><path d="M85 235 A 215 74 0 0 0 515 235" fill="none" stroke="url(#pl4)" stroke-width="12" filter="url(#soft)" opacity=".6"/></g>
+              <g class="stars" fill="#fff">
+                <path class="st" d="M420 20 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/>
+                <path class="st" style="animation-delay:.8s" d="M90 120 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/>
+                <path class="st" style="animation-delay:1.6s" d="M530 300 l2.5 7 7 2.5 -7 2.5 -2.5 7 -2.5 -7 -7 -2.5 7 -2.5z"/>
+                <circle class="st" style="animation-delay:.4s" cx="200" cy="70" r="2"/>
+                <circle class="st" style="animation-delay:1.2s" cx="500" cy="180" r="1.6"/>
+              </g>
+            </svg>
+            </div>
+          </section>
+
+          <div class="home-grid">
+            <section class="hcard recent">
+              <div class="hc-head"><svg class="i"><use href="#i-clock"/></svg><h2>Prospects récents</h2><a href="#inbox" class="hc-link">Voir tout<svg class="i"><use href="#i-arrow"/></svg></a></div>
+              <div class="recent-list" id="recentList"></div>
+            </section>
+            <section class="hcard stats">
+              <svg class="stats-spark" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="spk" x1="0" x2="1"><stop offset="0" stop-color="#6366F1" stop-opacity="0"/><stop offset=".6" stop-color="#8B5CF6"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><path id="spkPath" d="" fill="none" stroke="url(#spk)" stroke-width="2.5" stroke-linecap="round"/><circle id="spkDot" r="4.5" fill="#22D3EE" cx="-10" cy="-10"/></svg>
+              <div class="hc-head"><svg class="i"><use href="#i-chart"/></svg><h2>En un coup d'œil</h2></div>
+              <div class="stat-row" id="statRow"></div>
+            </section>
+            <section class="hcard flow">
+              <div class="flow-ic"><svg class="i"><use href="#i-spark"/></svg></div>
+              <div class="flow-body">
+                <h2>Comment MailPilot travaille</h2>
+                <ol class="flow-steps">
+                  <li><span>1</span>Comprendre le prospect</li>
+                  <li><span>2</span>Chercher dans la base</li>
+                  <li><span>3</span>Rédiger l'email</li>
+                  <li><span>4</span>Contrôler, vous validez</li>
+                </ol>
+              </div>
+            </section>
+            <section class="hcard tipcard">
+              <div class="tip-body">
+                <h2><span class="bulb">💡</span>Astuce</h2>
+                <p>Indiquez le besoin du prospect (« retards de paiement », « suivi des devis ») : l'email s'appuiera sur une référence client du même secteur.</p>
+                <div class="tip-ex"><span class="tip-lab">Essayer avec</span><span id="rwExamples" style="display:contents"></span></div>
+              </div>
+            </section>
           </div>
-          <div class="rw-try"><span>Essayer avec</span><span id="rwExamples" style="display:contents"></span></div>
         </div>
         <div class="rw-drop" aria-hidden="true"><div><b>Déposez le fichier</b><small>Un email par prospect, 20 au maximum.</small></div></div>
       </div>
@@ -422,10 +494,13 @@ input.nice{width:100%;height:44px;padding:0 12px;border:1px solid var(--line-2);
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2Z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-in" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V16M8 7.5v.5M12 16v-3.2a2.3 2.3 0 0 1 4.6 0V16M12 10.5V16"/></symbol>
 </svg>
 
-<script src="/static/runway.js?v=4"></script>
+<script src="/static/runway.js?v=5"></script>
 <script>
 {
 /* =========================================================================
@@ -536,7 +611,7 @@ function route() {
   document.querySelectorAll("[data-view]").forEach(a => { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   if (view === "inbox") loadList();
   if (view === "dash") loadDash();
-  if (view === "studio" && $("view-studio").dataset.stage === "runway") runway.focus();
+  if (view === "studio" && $("view-studio").dataset.stage === "runway") { runway.focus(); loadHome(); }
 }
 window.addEventListener("hashchange", route);
 
@@ -655,7 +730,7 @@ function setStage(stage, prospect) {
   const v = $("view-studio");
   if (prospect) renderWho(prospect);
   if (v.dataset.stage !== stage) morph(() => { v.dataset.stage = stage; });
-  if (stage === "runway") runway.focus();
+  if (stage === "runway") { runway.focus(); loadHome(); }
 }
 /** Revenir à l'écran d'ouverture. fresh = nouveau prospect ; sinon on reprend la demande affichée. */
 function goRunway(fresh = false) {
@@ -922,7 +997,8 @@ function renderList() {
   $("listBox").querySelectorAll(".li[data-id]").forEach(b => b.onclick = () => { const d = draftsCache.find(x => x.id === b.dataset.id); location.hash = "#studio"; briefText = ""; setPane("review"); showDraft(d, true); });
 }
 function updateBadge(list) {
-  const apply = (n) => { $("navCount").textContent = n || ""; $("tabCount").textContent = n || ""; runway.setWaiting(n); };
+  const apply = (n) => { $("navCount").textContent = n || ""; $("tabCount").textContent = n || ""; runway.setWaiting(n);
+    $("bellDot").textContent = n > 9 ? "9+" : n || ""; $("bellDot").hidden = !n; $("bellBtn").setAttribute("aria-label", n ? `${n} email${n > 1 ? "s" : ""} à relire` : "Aucun email à relire"); };
   if (list && !filter) { apply(list.filter(d => d.status === "pending_review").length); return; }
   api("/api/drafts?status=pending_review").then(l => apply(l.length)).catch(() => {});
 }
@@ -938,7 +1014,7 @@ function sparkPath(vals, w = 96, h = 36) {
   return {line, area: line + ` L${w} ${h} L0 ${h} Z`};
 }
 async function loadDash() {
-  const h = new Date().getHours(); $("dashTitle").textContent = h < 5 ? "Bonne nuit" : h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir";
+  const h = new Date().getHours(); $("dashTitle").textContent = h >= 5 && h < 18 ? "Bonjour" : "Bonsoir";
   $("dash").innerHTML = Array.from({length: 4}).map(() => `<div class="w kpi"><div class="sk" style="width:50%"></div><div class="sk" style="width:35%;height:28px;margin-top:14px"></div></div>`).join("");
   let m = null, ds = [], health = null;
   try { [m, ds, health] = await Promise.all([api("/api/admin/metrics"), api("/api/drafts"), api("/api/health").catch(() => null)]); }
@@ -1049,16 +1125,67 @@ document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.
 $("fbBtn").onclick = openFeedback;
 
 /* =========================================================================
+   Accueil : salutation, prospects récents, chiffres (données réelles de l'API)
+   ========================================================================= */
+const ME_KEY = "mp-name";
+function myName() { try { return localStorage.getItem(ME_KEY) || "Fatima"; } catch { return "Fatima"; } }
+function renderMe() {
+  const n = myName(), h = new Date().getHours();
+  $("hello").textContent = h >= 5 && h < 18 ? "Bonjour" : "Bonsoir";
+  $("meName").textContent = n; $("meIni").textContent = (n[0] || "?").toUpperCase();
+}
+$("meBtn").onclick = () => openModal(`<form class="modal" id="meForm"><div class="mi">${icon("user")}</div><h2>Votre prénom</h2>
+    <p class="lead">Utilisé seulement pour vous saluer sur l'accueil. Enregistré dans ce navigateur.</p>
+    <input class="nice" id="meIn" maxlength="30" value="${esc(myName())}" aria-label="Votre prénom">
+    <div class="acts"><button class="btn ghost" type="button" data-x>Annuler</button><button class="btn primary" type="submit">Enregistrer</button></div></form>`, (sc) => {
+  sc.querySelector("[data-x]").onclick = () => closeModal();
+  sc.querySelector("#meForm").onsubmit = (e) => { e.preventDefault(); const v = sc.querySelector("#meIn").value.trim(); try { v ? localStorage.setItem(ME_KEY, v) : localStorage.removeItem(ME_KEY); } catch {} closeModal(); renderMe(); };
+});
+$("bellBtn").onclick = () => { location.hash = "#inbox"; setTimeout(() => document.querySelector('#filters [data-f="pending_review"]').click(), 50); };
+$("kbBtn").onclick = () => openPalette("? ");
+
+const SEC_HUE = {"Transport et logistique": 0, "Distribution et commerce": 1, "Industrie": 2, "Santé privée": 3, "Immobilier": 4, "Services B2B et cabinets de conseil": 5, "Cabinets comptables": 5};
+async function loadHome() {
+  let drafts = [], m = null;
+  try { [drafts, m] = await Promise.all([api("/api/drafts"), api("/api/admin/metrics").catch(() => null)]); } catch { return; }
+  // prospects récents : un par personne, du plus récent au plus ancien
+  const seen = new Set(), recent = [];
+  for (const d of drafts) { const p = d.prospect || {}; const k = `${p.first_name}|${p.last_name}|${p.company}`.toLowerCase(); if (!seen.has(k)) { seen.add(k); recent.push(d); } if (recent.length === 3) break; }
+  $("recentList").innerHTML = recent.length ? recent.map((d, k) => { const p = d.prospect || {};
+    return `<button type="button" class="pc" data-id="${esc(d.id)}">${avatar(p)}<b>${esc([p.first_name, p.last_name].filter(Boolean).join(" "))}</b>
+      <small>${esc([p.role, p.company].filter(Boolean).join(" · "))}</small>
+      <span class="foot">${p.sector ? `<span class="sec" data-h="${SEC_HUE[p.sector] ?? k % 6}">${esc(p.sector)}</span>` : `<span class="sec" data-h="5">${esc(STATUS[d.status] || "")}</span>`}<span class="go">${icon("arrow")}</span></span></button>`; }).join("")
+    : `<div class="recent-empty">Vos prospects apparaîtront ici après le premier email.</div>`;
+  $("recentList").querySelectorAll(".pc").forEach(b => b.onclick = () => { const d = drafts.find(x => x.id === b.dataset.id); briefText = ""; setPane("review"); showDraft(d, true); });
+  // chiffres
+  const scores = drafts.map(d => d.quality?.score).filter(v => typeof v === "number");
+  const avgQ = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+  const secs = m && m.requests ? (m.avg_latency_ms / 1000) : null;
+  $("statRow").innerHTML = [
+    {i: "mail", c: "#818CF8", v: drafts.length, l: "Emails rédigés"},
+    {i: "target", c: "#F472B6", v: avgQ === null ? "—" : `${avgQ}<small>/100</small>`, l: "Qualité moyenne"},
+    {i: "bolt", c: "#FBBF24", v: secs === null ? "—" : `${secs < 10 ? secs.toFixed(1).replace(".", ",") : Math.round(secs)}<small>s</small>`, l: "Temps de rédaction"},
+  ].map(x => `<div class="stat"><span class="si" style="color:${x.c}">${icon(x.i)}</span><b>${x.v}</b><span>${x.l}</span></div>`).join("");
+  // courbe : emails rédigés par jour sur 14 jours
+  const days = Array.from({length: 14}, (_, k) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + k); return d; });
+  const counts = days.map(d => drafts.filter(x => { const t = new Date((x.created_at || "").length <= 19 ? x.created_at + "Z" : x.created_at); return t >= d && t < new Date(d.getTime() + 864e5); }).length);
+  const max = Math.max(1, ...counts), pts = counts.map((c, k) => [k * (300 / 13), 80 - (c / max) * 62]);
+  const path = pts.map((p, k) => k ? `S ${p[0] - 11} ${p[1]} ${p[0]} ${p[1]}` : `M ${p[0]} ${p[1]}`).join(" ");
+  $("spkPath").setAttribute("d", counts.some(Boolean) ? path : ""); const last = pts[pts.length - 1];
+  $("spkDot").setAttribute("cx", counts.some(Boolean) ? last[0] - 4 : -10); $("spkDot").setAttribute("cy", last[1]);
+}
+
+/* =========================================================================
    Démarrage
    ========================================================================= */
 (async () => {
-  applyThemeIcon(); renderSuggestions(); route();
+  applyThemeIcon(); renderSuggestions(); renderMe(); route(); loadHome();
   try { const h = await api("/api/health"); const ok = h.llm.ok;
     $("hDot").dataset.s = ok ? "ok" : "bad";
     $("hTxt").textContent = ok ? `Modèle prêt · ${h.kb_chunks ?? 0} extraits` : "Modèle indisponible";
-    $("health").dataset.tip = $("hTxt").textContent;
+    $("sbChunks").textContent = h.kb_chunks ?? "—";
     runway.setKnowledge(h.kb_chunks, ok);
-  } catch { $("hDot").dataset.s = "bad"; $("hTxt").textContent = "Serveur injoignable"; $("health").dataset.tip = "Serveur injoignable"; runway.setKnowledge(null, false); }
+  } catch { $("hDot").dataset.s = "bad"; $("hTxt").textContent = "Serveur injoignable"; runway.setKnowledge(null, false); }
   addMsg("Bonjour ! Je rédige des emails de prospection à partir de la base NovaFlow : offres, prix, références clients. Décrivez un prospect en une phrase, ou demandez-moi directement. Aucun email ne part sans votre validation.");
   updateBadge();
 })();

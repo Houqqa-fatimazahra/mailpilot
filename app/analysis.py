@@ -110,7 +110,8 @@ def personalization(text: str, prospect: dict) -> dict:
             found = bool(keys) and sum(k in t for k in keys) >= max(1, len(keys) // 2)
         elif key in ("role", "sector"):
             keys = [k for k in re.findall(r"[a-z0-9]+", _fold(value)) if len(k) > 3 and k not in STOPWORDS]
-            found = bool(keys) and any(k in t for k in keys)
+            # titres courts (DAF, CEO, DG) : on cherche le mot entier
+            found = any(k in t for k in keys) if keys else bool(re.search(r"(?<![a-z0-9])" + re.escape(_fold(value)) + r"(?![a-z0-9])", t))
         else:
             found = _fold(value) in t
         got += w if found else 0

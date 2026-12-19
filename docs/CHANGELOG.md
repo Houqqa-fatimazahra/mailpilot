@@ -1,5 +1,15 @@
 # Journal des évolutions
 
+## Interface v4.1 — Accueil du Studio d'après la maquette de Fatima (19/12/2026)
+- Barre latérale avec libellés (Studio, Tableau de bord, Brouillons), carte « Base NovaFlow » et état du modèle.
+- En-tête : recherche (Ctrl K), thème, cloche (emails à relire), avatar avec le prénom (enregistré dans le navigateur).
+- Accueil : « Bonsoir, Fatima », grande zone de saisie, sources LinkedIn et CSV, illustration d'avion en papier en
+  SVG, prospects récents et chiffres calculés à partir des brouillons et de `/api/admin/metrics`, étapes du
+  fonctionnement de MailPilot, astuce avec exemples.
+- Écarts volontaires avec la maquette : pas de carte « Upgrade to Pro » ni de source « Website » (ces fonctions
+  n'existent pas) ; aucun chiffre fictif (12.5K, 94 %, 320 ms) : uniquement les vraies données de l'application.
+- Analyse : un poste court (DAF, CEO) est maintenant reconnu dans l'email (test ajouté, 59 au total).
+
 ## Interface v4 — Studio et relecture refaits (19/12/2026), étape 1/3 de la refonte
 Nouveau design system (`static/theme.css`) : graphite #09090B, verre fumé, indigo/violet pour l'action, cyan pour
 l'IA, émeraude et rouge pour les états. Remplace l'identité « Nightfall ».
