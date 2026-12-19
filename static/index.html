@@ -927,7 +927,7 @@ $("csvGo").onclick = () => {
    Les étapes suivent le vrai traitement de /api/generate : lecture de la fiche, besoins,
    recherche dans la base (rapide), puis rédaction par le modèle (le plus long) et contrôle
    qualité. Les détails affichés viennent de la demande puis de la vraie réponse : rien n'est inventé. */
-const THINK = ["Lecture de la demande", "Repérage des besoins du prospect", "Recherche dans la base NovaFlow", "Choix de l'offre et rédaction de l'email", "Contrôle qualité sur 10 critères"];
+const THINK = ["Lecture de la demande", "Repérage des besoins du prospect", "Recherche dans la base NovaFlow", "Choix de l'offre et rédaction de l'email", "Contrôle qualité automatique"];
 let think = null, thinkProspect = null;
 const CHECK_SVG = `<svg viewBox="0 0 16 16"><path d="M3.5 8.5 6.6 11.5 12.5 4.8"/></svg>`;
 const wait = (ms) => new Promise(r => setTimeout(r, reduceMotion() ? 0 : ms));
@@ -996,7 +996,7 @@ function showDraft(d, fresh = false) {
   $("dStatus").hidden = false; $("dStatus").dataset.s = d.status; $("dStatus").textContent = STATUS[d.status] || d.status;
   setRing(s); setSteps(d.status);
   $("qcTitle").textContent = q.passed === false ? `Contrôle qualité : ${s}/100, à corriger` : `Contrôle qualité : ${s}/100`;
-  $("qcSub").textContent = (q.issues || []).length ? `${q.issues.length} point${q.issues.length > 1 ? "s" : ""} à vérifier avant validation.` : "Les 10 critères sont respectés : personnalisation, chiffres vérifiés, ton, désinscription.";
+  $("qcSub").textContent = (q.issues || []).length ? `${q.issues.length} point${q.issues.length > 1 ? "s" : ""} à vérifier avant validation.` : "Tous les critères sont respectés : personnalisation, chiffres vérifiés, ton, désinscription.";
   $("dIssues").innerHTML = (q.issues || []).map(i => `<li>${icon("alert")}<span>${esc(i)}</span></li>`).join("");
   $("dSubject").textContent = d.subject || ""; $("dBody").innerHTML = renderBody(d.body || "");
   $("dSubject").contentEditable = "false"; $("dBody").contentEditable = "false";

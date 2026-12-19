@@ -32,8 +32,8 @@ SPAM_WORDS = [
 SPAM_ALLOWED = ["essai gratuit", "free trial"]
 
 CTA_ASK = re.compile(
-    r"(seriez[- ]vous|êtes[- ]vous|auriez[- ]vous|pourrions[- ]nous|pourriez[- ]vous|accepteriez|disponible|"
-    r"would you|are you|could we|can we|open to|available|"
+    r"(seriez[- ]vous|souhaitez[- ]vous|voulez[- ]vous|discuter|en parler|êtes[- ]vous|auriez[- ]vous|pourrions[- ]nous|pourriez[- ]vous|accepteriez|disponible|"
+    r"would you|interested|are you|could we|can we|open to|available|"
     r"échange|appel|rendez[- ]vous|démo|démonstration|visio|call|chat|meeting|demo)", re.I)
 CTA_LOW_COMMITMENT = re.compile(r"\b(1[05]|20|30)\s?(minutes?|min)\b|\bbref\b|\bcourt\b|\bquick\b|\bshort\b|\bbrief\b", re.I)
 CTA_TIMEFRAME = re.compile(r"(semaine|mardi|lundi|mercredi|jeudi|vendredi|demain|prochain|ce mois|week|monday|tuesday|"

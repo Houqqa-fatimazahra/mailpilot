@@ -193,7 +193,14 @@ def edit_draft(draft_id: str, body: DraftEdit):
         raise HTTPException(404, "Brouillon introuvable.")
     if d["status"] == "sent":
         raise HTTPException(409, "Email déjà envoyé : modification impossible.")
-    return db.update_draft(draft_id, subject=body.subject, body=body.body, status="pending_review", action="edited", actor="user")
+    subject = body.subject if body.subject is not None else d["subject"]
+    text = body.body if body.body is not None else d["body"]
+    try:  # le contrôle qualité suit le texte modifié à la main
+        quality = agent.recheck_quality(d, subject, text)
+    except LLMError:
+        quality = None
+    return db.update_draft(draft_id, subject=body.subject, body=body.body, status="pending_review", quality=quality,
+                           action="edited", actor="user")
 
 
 @app.post("/api/drafts/{draft_id}/{action}", dependencies=[Depends(guard)])

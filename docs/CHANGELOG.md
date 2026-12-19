@@ -1,5 +1,12 @@
 # Journal des évolutions
 
+## v5.3 — Contrôle qualité après modification manuelle (19/12/2026)
+- Corriger un email à la main relance le contrôle qualité : le score et les points à vérifier suivent le nouveau texte
+  (avant, l'ancien score restait affiché).
+- Analyse : « Souhaitez-vous… ? », « Voulez-vous… ? » et « discuter » sont reconnus comme une demande finale.
+- Le contrôle compte 12 critères (documentation corrigée ; l'interface dit « contrôle qualité automatique »).
+- 2 nouveaux tests (63 au total).
+
 ## v5.2 — Mouvement et retours (19/12/2026)
 Même mise en page et mêmes couleurs ; seulement l'expérience (`static/motion.css` + quelques fonctions JS).
 - Réflexion de l'IA pendant la rédaction : 5 étapes qui suivent le vrai traitement (lecture de la demande, besoins,

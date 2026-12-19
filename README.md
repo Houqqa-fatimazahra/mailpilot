@@ -34,7 +34,7 @@ Le mode mock produit des réponses déterministes : il sert aux tests et à la d
 
 ## Tests et évaluation
 ```bash
-pytest -q                                          # 61 tests automatisés (mode mock)
+pytest -q                                          # 63 tests automatisés (mode mock)
 node --test tests/js/*.test.js                     # 12 tests de l'analyse de phrase (écran d'ouverture)
 python scripts/evaluate.py --provider ollama       # évaluation réelle sur eval/test_cases.json
 python scripts/evaluate.py --provider ollama --no-expansion   # ablation RAG
@@ -47,7 +47,7 @@ app/            backend FastAPI
   main.py         routes API, sécurité (jeton, limitation de débit), gestion d'erreurs
   agent.py        routage d'intention, génération, régénération, modification, Q/R
   rag.py          découpage, index vectoriel + mots-clés (hybride), expansion de requête
-  guardrails.py   anti-injection, contrôle qualité (10 critères, score /100)
+  guardrails.py   anti-injection, contrôle qualité (12 critères, score /100)
   llm.py          fournisseurs Ollama et Mock
   prompts.py      prompts versionnés
   db.py           SQLite : sessions, mémoire, brouillons versionnés, audit, retours, métriques

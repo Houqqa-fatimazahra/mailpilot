@@ -111,3 +111,9 @@ def test_set_recipient_keeps_approval_then_send(client):
 
 def test_health_reports_delivery_mode(client):
     assert client.get("/api/health").json()["delivery"] == "outbox"
+
+
+def test_manual_edit_reruns_quality_check(client):
+    d = gen(client)["draft"]
+    e = client.patch(f"/api/drafts/{d['id']}", json={"subject": "", "body": "Bonjour."}).json()
+    assert e["quality"]["score"] < d["quality"]["score"] and e["quality"]["issues"]

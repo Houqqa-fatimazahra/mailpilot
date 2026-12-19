@@ -30,7 +30,7 @@ sequenceDiagram
   R-->>A: top-k extraits (score hybride 0,7 cosinus + 0,3 mots-clés)
   A->>L: prompt système strict + prospect + contexte (JSON)
   L-->>A: {subject, body, product}
-  A->>Q: 10 critères → score /100
+  A->>Q: 12 critères → score /100
   alt échec
     A->>L: régénération avec la liste des problèmes (1 fois)
   end

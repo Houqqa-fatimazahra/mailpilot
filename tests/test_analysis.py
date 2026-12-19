@@ -66,3 +66,8 @@ def test_ordinary_business_words_are_not_spam():
 def test_short_job_title_is_recognised():
     a = analysis.analyze(draft(GOOD.replace("Chez Atlas", "En tant que DAF chez Atlas"), prospect={**PROSPECT, "role": "DAF"}))
     assert next(i for i in a["personalization"]["items"] if i["field"] == "role")["found"]
+
+
+def test_cta_souhaitez_vous():
+    from app.analysis import cta
+    assert cta("Bonjour. Souhaitez-vous discuter de cette possibilité ?")["strength"] != "absent"

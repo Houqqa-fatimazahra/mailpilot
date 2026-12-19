@@ -135,6 +135,20 @@ def generate_email(session_id: str, prospect: dict) -> dict:
     return {"type": "draft", "message": msg, "draft": draft}
 
 
+def recheck_quality(d: dict, subject: str, body: str) -> dict:
+    """Relance le contrôle qualité après une modification à la main (sans appel au modèle de rédaction)."""
+    p = d["prospect"]
+    query = " ".join(filter(None, [p.get("sector"), p.get("role"), p.get("pain_points"), p.get("notes")])) or p.get("company", "")
+    hits, seen = [], set()
+    for q, k in ((query, settings.top_k), (body[:600], 4), ("tarifs offres conformité désinscription", 2)):
+        for h in get_kb().search(q, k=k):
+            if h["id"] not in seen:
+                seen.add(h["id"]); hits.append(h)
+    report = evaluate_email(subject, body, p, _format_context(hits), p.get("language", "fr"))
+    return {**(d.get("quality") or {}), "score": report.score, "passed": report.passed, "issues": report.issues,
+            "checks": report.checks}
+
+
 def refine_draft(session_id: str, draft_id: str, instruction: str) -> dict:
     t0 = time.time()
     d = db.get_draft(draft_id)

@@ -8,7 +8,7 @@ Légende : ✅ fourni dans le projet · ⚠️ fourni mais à compléter par le 
 | Chatbot adapté à un besoin identifié | `app/agent.py`, rapport §1 | ✅ |
 | Stratégie de génération de réponses | RAG + prompts JSON + régénération (`agent.py`, `prompts.py`) | ✅ |
 | Mécanisme de gestion du contexte | sessions SQLite, prospect/brouillon courant, clarification (`db.py`, `agent.py`) | ✅ |
-| Méthodes de contrôle de la qualité | `guardrails.py` (10 critères, score /100) + validation humaine | ✅ |
+| Méthodes de contrôle de la qualité | `guardrails.py` (12 critères, score /100) + validation humaine | ✅ |
 | Plateforme utilisable reliée au backend | `static/index.html` + API FastAPI | ✅ |
 | Gestion cohérente des entrées, réponses, erreurs | validation Pydantic, codes 400/401/404/409/429/503, messages en français | ✅ |
 | Version déployée accessible | Docker Compose + `docs/DEPLOYMENT.md` | ❌ **déployer réellement et noter l'URL** |
