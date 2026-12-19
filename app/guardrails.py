@@ -37,11 +37,17 @@ SIGNATURES = {
 }
 
 
+# v5.4 : phrase où le modèle se présente (« Je m'appelle Jean-Luc, responsable… »), observée dans 2 emails
+# sur 8 le 18/12/2026 malgré la consigne du prompt ; elle provoquait des régénérations en série.
+SELF_INTRO_SENTENCE = re.compile(r"[^.!?\n]*\b(je m'appelle|my name is)\b[^.!?\n]*[.!?]?[ \t]*", re.I)
+
+
 def finalize_body(body: str, language: str, sender: str) -> str:
     """Amélioration v1.3 : la signature et la désinscription sont ajoutées par le code, pas par le LLM.
     On retire tout ce que le modèle a écrit après une formule de politesse (signatures inventées)
     et toute phrase de désinscription mal placée, puis on ajoute le bloc standard."""
     body = OPT_OUT_SENTENCE.sub("", body or "")
+    body = SELF_INTRO_SENTENCE.sub("", body)  # v5.4
     m = CLOSINGS.search(body)
     if m:
         body = body[:m.start()]

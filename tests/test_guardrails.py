@@ -129,3 +129,16 @@ def test_v18_number_must_match_whole():
     """v1.8 : « 30 » ne doit pas être considéré comme présent parce que la base contient « 300 »."""
     body = GOOD.replace("72 à 41 jours", "72 à 30 jours")
     assert not evaluate_email("Objet ok", body, P, CTX + " Pack de 300 factures.").checks["numbers_grounded"]
+
+
+def test_v54_self_introduction_removed():
+    """Régression v5.4 : sortie réelle qwen2.5:7b du 18/12 (G1), « Je m'appelle Jean-Luc… »."""
+    from app.guardrails import evaluate_email, finalize_body
+    raw = ("Chère Salma,\n\nJe m'appelle Jean-Luc et je suis responsable du développement commercial chez NovaFlow "
+           "Technologies. Je me permets de vous contacter car NovaFlow Factur pourrait résoudre vos enjeux chez "
+           "Atlas Transports.\n\nVoudriez-vous en discuter ?")
+    out = finalize_body(raw, "fr", "L'équipe commerciale NovaFlow")
+    assert "Jean-Luc" not in out and "Je me permets de vous contacter" in out
+    ctx = "NovaFlow Factur"
+    assert evaluate_email("Atlas Transports : vos encaissements", out,
+                          {"first_name": "Salma", "company": "Atlas Transports"}, ctx).checks["no_invented_sender"]

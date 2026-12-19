@@ -1,5 +1,11 @@
 # Journal des évolutions
 
+## v5.4 — Présentation inventée retirée par le code (19/12/2026)
+- Au passage 1 de l'évaluation du 18/12, qwen2.5:7b commençait 2 emails sur 8 par « Je m'appelle Jean-Luc… »
+  malgré la consigne du prompt, ce qui provoquait 6 régénérations sur 8 et +12 s de latence moyenne.
+  La phrase de présentation est maintenant retirée par le code avant le contrôle qualité (comme la signature depuis v1.3).
+- 1 test de régression construit à partir de la sortie réelle (64 au total).
+
 ## v5.3 — Contrôle qualité après modification manuelle (19/12/2026)
 - Corriger un email à la main relance le contrôle qualité : le score et les points à vérifier suivent le nouveau texte
   (avant, l'ancien score restait affiché).
